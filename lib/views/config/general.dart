@@ -340,22 +340,6 @@ class GeneralView extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _requestItems() {
-    return [
-      const UaItem(),
-      _appSettingToggle(
-        title: (l) => l.checkCertificate,
-        select: (state) => state.checkCertificate,
-        update: (state, value) => state.copyWith(checkCertificate: value),
-      ),
-      _appSettingToggle(
-        title: (l) => l.autoCheckUpdate,
-        select: (state) => state.autoCheckUpdate,
-        update: (state, value) => state.copyWith(autoCheckUpdate: value),
-      ),
-    ];
-  }
-
   List<Widget> _coreItems() {
     return [
       const HostsItem(key: ValueKey(#hosts)),
@@ -406,11 +390,6 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.startupAndBackground,
             items: _startupItems(appLocalizations),
             footer: appLocalizations.autoRunDesc,
-          ),
-          generateSection(
-            title: appLocalizations.requestsAndUpdates,
-            items: _requestItems(),
-            footer: appLocalizations.checkCertificateDesc,
           ),
           generateSection(
             title: appLocalizations.inbound,

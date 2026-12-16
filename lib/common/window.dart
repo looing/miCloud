@@ -54,7 +54,7 @@ class Window implements WindowPort {
     }
     await desktopWindow.setSize(props.savedSize ?? await _defaultSize());
     await desktopWindow.setMinimumSize(const Size(380, 400));
-    await _windowPosition(props);
+    await _windowPosition(props.savedSize == null ? defaultWindowProps : props);
     await desktopWindow.setPreventClose(true);
   }
 

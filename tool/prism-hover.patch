@@ -1,0 +1,26 @@
+diff --git a/lib/press_surface.dart b/lib/press_surface.dart
+index ddc55f3..ebf45ef 100644
+--- a/lib/press_surface.dart
++++ b/lib/press_surface.dart
+@@ -380,9 +380,9 @@ class _PressSurfaceState extends State<PressSurface>
+       ..forward(from: 0);
+   }
+ 
+-  // As faint as the sidebar's hover: iOS shows none, a desktop pointer expects
+-  // one.
+-  static const _hoverAlpha = 0.04;
++  // A brand-tinted hover: onSurface at 4% vanished into the card fill, so
++  // list rows now light up in the theme color when a pointer rests on them.
++  static const _hoverAlpha = 0.08;
+ 
+   static const _inkAlpha = 0.1;
+ 
+@@ -411,7 +411,7 @@ class _PressSurfaceState extends State<PressSurface>
+       transition: transition,
+       pressed: _press ?? kAlwaysDismissedAnimation,
+       hover: widget.showsHover && widget.look != PressLook.none
+-          ? colorScheme.onSurface.withValues(alpha: _hoverAlpha)
++          ? colorScheme.primary.withValues(alpha: _hoverAlpha)
+           : const Color(0x00000000),
+       sparkles: _sparkles,
+       inkColor: (widget.inkColor ?? widget.foreground ?? colorScheme.onSurface)

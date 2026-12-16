@@ -405,7 +405,8 @@ class _WindowHeaderState extends ConsumerState<WindowHeader> {
       height: kHeaderHeight,
       backdropOpacity: backdropOpacity,
       onDragStart: desktopWindow.startDragging,
-      onDoubleTap: caption.toggleMaximized,
+      // 窄体工具窗口不提供最大化。
+      onDoubleTap: () {},
       title: system.isMacOS ? const Text(appName) : null,
       actions: system.isMacOS
           ? null
@@ -413,7 +414,6 @@ class _WindowHeaderState extends ConsumerState<WindowHeader> {
               state: caption,
               onPin: caption.togglePin,
               onMinimize: desktopWindow.minimize,
-              onMaximize: caption.toggleMaximized,
               onClose: () {
                 ref.read(systemActionProvider.notifier).handleClose();
               },
@@ -515,14 +515,14 @@ class WindowHeaderActions extends StatelessWidget {
     required this.state,
     required this.onPin,
     required this.onMinimize,
-    required this.onMaximize,
+    this.onMaximize,
     required this.onClose,
   });
 
   final ValueListenable<WindowCaptionState> state;
   final VoidCallback onPin;
   final VoidCallback onMinimize;
-  final VoidCallback onMaximize;
+  final VoidCallback? onMaximize;
   final VoidCallback onClose;
 
   @override
@@ -569,11 +569,12 @@ class WindowHeaderActions extends StatelessWidget {
               onPressed: onMinimize,
               icon: const CaptionIcon(CaptionGlyph.minimize),
             ),
-            IconButton(
-              tooltip: maximizeTooltip,
-              onPressed: onMaximize,
-              icon: CaptionIcon(maximizeGlyph),
-            ),
+            if (onMaximize != null)
+              IconButton(
+                tooltip: maximizeTooltip,
+                onPressed: onMaximize,
+                icon: CaptionIcon(maximizeGlyph),
+              ),
             IconButton(
               tooltip: appLocalizations.close,
               style: ButtonStyle(

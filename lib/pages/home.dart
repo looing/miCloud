@@ -66,6 +66,8 @@ class _HomeShell extends ConsumerWidget {
     final state = ref.watch(navigationStateProvider);
     final isMobile = state.viewMode == ViewMode.mobile;
     final navigationItems = state.navigationItems;
+    // 单页极简面板不回导航栏，页面内容直接铺满。
+    final showsNavigationBar = navigationItems.length > 1;
     final floating = ref.watch(
       appSettingProvider.select((state) => state.floatingNavigationBar),
     );
@@ -80,7 +82,7 @@ class _HomeShell extends ConsumerWidget {
                   child: FocusTraversalGroup(
                     policy: PageTraversalPolicy(),
                     child: BottomInsetScope(
-                      inset: isMobile && floating
+                      inset: isMobile && floating && showsNavigationBar
                           ? NavigationDock.insetOf(context)
                           : 0,
                       child: _BodyPadding(isMobile: isMobile, child: child),
@@ -92,7 +94,7 @@ class _HomeShell extends ConsumerWidget {
                   end: 0,
                   bottom: 0,
                   child: AnimatedVisibility.bottomNavigation(
-                    visible: isMobile && floating,
+                    visible: isMobile && floating && showsNavigationBar,
                     child: BarItemPresence.held(
                       child: _NavigationPadding(
                         child: NavigationDock(
@@ -116,7 +118,7 @@ class _HomeShell extends ConsumerWidget {
             ),
           ),
           AnimatedVisibility.bottomNavigation(
-            visible: isMobile && !floating,
+            visible: isMobile && !floating && showsNavigationBar,
             child: _NavigationPadding(
               child: NavigationBar(
                 destinations: [

@@ -30,6 +30,7 @@ import 'package:fl_clash/views/views.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../helpers/test_app.dart';
 import '../helpers/test_database_providers.dart';
@@ -43,6 +44,17 @@ Finder _portField(String label) => find.descendant(
 );
 
 void main() {
+  setUpAll(() {
+    // ToolsView reads globalState.packageInfo, which only the real app
+    // bootstrap populates.
+    globalState.packageInfo = PackageInfo(
+      appName: 'FlClash',
+      packageName: 'com.follow.clash',
+      version: '0.0.0',
+      buildNumber: '1',
+    );
+  });
+
   final cases = <String, Widget>{
     'dashboard': const DashboardView(),
     'proxies': const ProxiesView(),
@@ -116,9 +128,7 @@ void main() {
 
   final toolDestinations = <String, Type>{
     'Theme': ThemeView,
-    'Backup and restore': BackupAndRestore,
     'General': GeneralView,
-    'Advanced configuration': AdvancedConfigView,
   };
 
   for (final entry in toolDestinations.entries) {
@@ -179,19 +189,10 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const TestApp(child: ToolsView()),
+        child: const TestApp(child: AdvancedConfigView()),
       ),
     );
     await tester.pump();
-
-    final advanced = find.text('Advanced configuration');
-    await tester.scrollUntilVisible(
-      advanced,
-      500,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(advanced);
-    await tester.pumpAndSettle();
 
     expect(find.text('Custom'), findsOneWidget);
 

@@ -6,7 +6,6 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/config/tun.dart';
-import 'package:fl_clash/views/profiles/add.dart';
 import 'package:fl_clash/views/profiles/custom/custom.dart';
 import 'package:fl_clash/views/profiles/custom/providers.dart';
 import 'package:fl_clash/views/profiles/extend/extend.dart';
@@ -604,74 +603,6 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pump(const Duration(milliseconds: 1));
     }
-
-    Widget addMenu() => AddProfileMenu(
-      builder: (open) =>
-          FilledButton(onPressed: open, child: const Text('home')),
-    );
-
-    testWidgets('opens from the add menu under a default name', (tester) async {
-      setViewport(tester);
-      final container = buildContainer(const []);
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(child: addMenu()),
-        ),
-      );
-      await tester.tap(find.text('home'));
-      await tester.pumpAndSettle();
-      final l = currentAppLocalizations;
-
-      await tester.tap(find.text(l.customProfile));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(TextFormField), findsNothing);
-      expect(editor, findsOneWidget);
-      expect(container.read(profilesProvider).single.label, l.unnamed);
-
-      await leave(tester);
-      expect(find.text('home'), findsOneWidget);
-      expect(container.read(profilesProvider), isEmpty);
-    });
-
-    testWidgets('opens in the tab the add menu came from on desktop', (
-      tester,
-    ) async {
-      setViewport(tester);
-      final container = buildContainer(const []);
-      final tabNavigator = GlobalKey<NavigatorState>();
-
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: TestApp(
-            child: Navigator(
-              key: tabNavigator,
-              pages: [RootPage(child: addMenu())],
-              onDidRemovePage: (_) {},
-            ),
-          ),
-        ),
-      );
-      await tester.tap(find.text('home'));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.text(currentAppLocalizations.customProfile));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.descendant(of: find.byKey(tabNavigator), matching: editor),
-        findsOneWidget,
-      );
-
-      await tabNavigator.currentState!.maybePop();
-      await tester.pumpAndSettle();
-      await tester.pump(const Duration(milliseconds: 1));
-      expect(find.text('home'), findsOneWidget);
-      expect(container.read(profilesProvider), isEmpty);
-    });
 
     testWidgets('starts opening once its rules are in', (tester) async {
       final profile = Profile.custom(label: 'mine');

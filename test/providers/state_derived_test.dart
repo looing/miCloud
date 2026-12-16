@@ -373,11 +373,7 @@ void main() {
     final mobile = container.read(currentNavigationItemsStateProvider).value;
     expect(
       mobile.map((item) => item.label),
-      containsAll([PageLabel.dashboard, PageLabel.profiles, PageLabel.tools]),
-    );
-    expect(
-      mobile.map((item) => item.label),
-      isNot(contains(PageLabel.requests)),
+      containsAll([PageLabel.dashboard, PageLabel.store, PageLabel.tools]),
     );
 
     container
@@ -385,13 +381,13 @@ void main() {
         .update((_) => const Size(1200, 800));
     container
         .read(currentPageLabelProvider.notifier)
-        .toPage(PageLabel.requests);
+        .toPage(PageLabel.tools);
     final desktop = container.read(navigationStateProvider);
     expect(desktop.viewMode, ViewMode.desktop);
     expect(desktop.currentIndex, greaterThan(0));
     expect(
       desktop.navigationItems[desktop.currentIndex].label,
-      PageLabel.requests,
+      PageLabel.tools,
     );
 
     container

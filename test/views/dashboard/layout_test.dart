@@ -196,15 +196,17 @@ void main() {
     await teardown(tester);
   });
 
-  testWidgets('the default window opens on four full columns beside the '
+  testWidgets('a wide window opens on four full columns beside the '
       'expanded sidebar and a title bar', (tester) async {
     const sidebar = 220.0;
     const titleBar = 32.0;
+    // 产品默认窗口已收窄为手机形态；此处固定为宽窗口验证布局本身。
+    const wideWindow = Size(1280, 880);
     await pumpDashboard(
       tester,
       Size(
-        defaultWindowSize.width - sidebar,
-        defaultWindowSize.height - titleBar,
+        wideWindow.width - sidebar,
+        wideWindow.height - titleBar,
       ),
     );
 

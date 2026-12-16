@@ -104,7 +104,7 @@ void main() {
     expect(second, 0.5);
     expect(
       methodCalls.where((call) => call.method == 'isEffectSupported'),
-      hasLength(Platform.isWindows ? 4 : 3),
+      hasLength(3),
     );
     expect(methodCalls.last.arguments['effect'], isNot('none'));
   });
@@ -282,13 +282,22 @@ void main() {
   });
 
   group('fittedWindowSize', () {
+    test('migrates the original phone geometry while keeping custom sizes', () {
+      expect(const WindowProps(width: 420, height: 760).savedSize, isNull);
+      expect(defaultWindowSize.width, greaterThan(defaultWindowSize.height));
+      expect(
+        const WindowProps(width: 900, height: 625).savedSize,
+        const Size(900, 625),
+      );
+    });
+
     test('keeps the default window size on a large screen', () {
       expect(fittedWindowSize(const Size(1920, 1040)), defaultWindowSize);
     });
 
     test('leaves a margin of a small work area', () {
       final size = fittedWindowSize(const Size(1366, 728));
-      expect(size.width, closeTo(1366 * 0.9, 0.001));
+      expect(size.width, defaultWindowSize.width);
       expect(size.height, closeTo(728 * 0.9, 0.001));
     });
   });

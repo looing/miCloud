@@ -50,10 +50,17 @@ void main() {
     });
   });
 
+  test('updates use miCloud releases', () {
+    expect(
+      releaseAssetUri('v1.0.0', 'SHA256SUMS').toString(),
+      'https://github.com/looing/miCloud/releases/download/v1.0.0/SHA256SUMS',
+    );
+  });
+
   test('releaseAssetName drops the tag prefix', () {
     expect(
       releaseAssetName('v0.9.3', 'android-arm64-v8a.apk'),
-      'FlClash-0.9.3-android-arm64-v8a.apk',
+      'miCloud-0.9.3-android-arm64-v8a.apk',
     );
   });
 
@@ -63,24 +70,24 @@ void main() {
 
     test('reads the entry sha256sum wrote for a file', () {
       final sums =
-          '$digest  ./FlClash-0.9.2-android-arm64-v8a.apk\n'
-          '${'0' * 64}  ./FlClash-0.9.2-windows-amd64-setup.exe\n';
+          '$digest  ./miCloud-0.9.2-android-arm64-v8a.apk\n'
+          '${'0' * 64}  ./miCloud-0.9.2-windows-amd64-setup.exe\n';
 
       expect(
-        releaseChecksum(sums, 'FlClash-0.9.2-android-arm64-v8a.apk'),
+        releaseChecksum(sums, 'miCloud-0.9.2-android-arm64-v8a.apk'),
         digest,
       );
     });
 
     test('accepts the binary marker, upper case and CRLF', () {
-      final sums = '${digest.toUpperCase()} *FlClash.apk\r\n';
+      final sums = '${digest.toUpperCase()} *miCloud.apk\r\n';
 
-      expect(releaseChecksum(sums, 'FlClash.apk'), digest);
+      expect(releaseChecksum(sums, 'miCloud.apk'), digest);
     });
 
     test('answers null for a file the listing does not name', () {
-      expect(releaseChecksum('$digest  ./other.apk\n', 'FlClash.apk'), isNull);
-      expect(releaseChecksum('not a listing', 'FlClash.apk'), isNull);
+      expect(releaseChecksum('$digest  ./other.apk\n', 'miCloud.apk'), isNull);
+      expect(releaseChecksum('not a listing', 'miCloud.apk'), isNull);
     });
   });
 

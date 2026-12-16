@@ -1,23 +1,25 @@
+import 'dart:async';
+
+import 'package:fl_clash/account/account.dart';
+import 'package:fl_clash/account/panel_api.dart';
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
+import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/account_center.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
-import 'package:fl_clash/views/about.dart';
-import 'package:fl_clash/views/access.dart';
-import 'package:fl_clash/views/backup_and_restore.dart';
 import 'package:fl_clash/views/config/general.dart';
-import 'package:fl_clash/views/hotkey.dart';
 import 'package:fl_clash/widgets/widgets.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'config/advanced.dart';
-import 'developer.dart';
-import 'disclaimer.dart';
 import 'theme.dart';
 
+/// 我的：账号（头像/邮箱）、套餐（剩余时间/剩余流量）、钱包余额、
+/// 设置（语言/主题/常规/VPN）与退出登录。
 class ToolsView extends ConsumerStatefulWidget {
   const ToolsView({super.key});
 
@@ -26,74 +28,342 @@ class ToolsView extends ConsumerStatefulWidget {
 }
 
 class _ToolViewState extends ConsumerState<ToolsView> {
-  Widget _buildNavigationMenuItem(NavigationItem navigationItem) {
-    return ListItem.open(
-      leading: GlyphIcon(navigationItem.glyph),
-      title: Text(navigationItem.label.label),
-      widget: navigationItem.builder(context),
-      forceFull: navigationItem.modes.contains(NavigationItemMode.moreFull),
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      globalState.safeRun(
+        () => ref.read(accountProvider.notifier).refreshUserInfo(),
+        title: '获取账号信息',
+      ),
     );
   }
 
-  Widget _getOtherList(bool enableDeveloperMode) {
-    return generateSection(
-      title: context.appLocalizations.other,
-      items: [
-        const _DisclaimerItem(),
-        if (enableDeveloperMode) const _DeveloperItem(),
-        const _InfoItem(),
-      ],
-    );
-  }
-
-  Widget _getSettingList() {
+  Widget _getSettingList({required bool tunEnabled}) {
     return generateSection(
       title: context.appLocalizations.settings,
       items: [
         const _LocaleItem(),
         const _ThemeItem(),
-        if (system.isDesktop) const _HotkeyItem(),
-        if (system.isAndroid) const _AccessItem(),
-        const _BackupItem(),
-        const _AdvancedConfigItem(),
         const _GeneralItem(),
+        ListItem.toggle(
+          leading: const GlyphIcon(AppGlyphs.vpn),
+          title: const Text('VPN（TUN）'),
+          value: tunEnabled,
+          onChanged: (value) {
+            ref
+                .read(patchClashConfigProvider.notifier)
+                .update((state) => state.copyWith.tun(enable: value));
+          },
+        ),
       ],
+    );
+  }
+
+  Widget _getAccountSection(AccountState account) {
+    final info = account.userInfo;
+    final displayEmail = (info?.email.isNotEmpty ?? false)
+        ? info!.email
+        : account.email;
+    final avatarLabel = (info?.username.isNotEmpty ?? false)
+        ? info!.username
+        : displayEmail;
+    return generateSection(
+      title: '账户',
+      items: [
+        ListItem(
+          leading: _Avatar(
+            label: avatarLabel,
+            url: _avatarUrl(account.baseUrl, info?.avatar ?? ''),
+          ),
+          subtitle: Text(displayEmail),
+          title: (info?.username.isNotEmpty ?? false)
+              ? Text(info!.username)
+              : Text(displayEmail),
+        ),
+      ],
+    );
+  }
+
+  Widget _getAboutSection() {
+    final info = globalState.packageInfo;
+    final build = info.buildNumber;
+    final version = build.isEmpty ? info.version : '${info.version}（$build）';
+    return generateSection(
+      title: '关于',
+      items: [
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.info),
+          title: const Text('版本'),
+          trailing: Text(version),
+          onTap: () => copyVersion(version),
+        ),
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.sync),
+          title: Text(context.appLocalizations.checkUpdate),
+          onTap: () => AboutView.checkUpdate(context, ref),
+        ),
+      ],
+    );
+  }
+
+  Widget _getPlanSection(
+    PanelUserInfo? info,
+    Profile? profile,
+    List<PanelBought> unusedPlans,
+  ) {
+    final expire = info?.gradeExpire;
+    final fallback = profile?.subscriptionInfo;
+    final leftTime = expire != null
+        ? _expireLabel(expire)
+        : fallback != null && fallback.expire > 0
+        ? _expireLabel(
+            DateTime.fromMillisecondsSinceEpoch(fallback.expire * 1000),
+          )
+        : '--';
+    // panel 的 leftTrafficGb 已带单位（如 "198.94 GB"），直接展示。
+    final rawTraffic = info?.leftTrafficGb ?? '';
+    final leftTraffic = rawTraffic.isNotEmpty
+        ? rawTraffic
+        : fallback != null && fallback.total > 0
+        ? _gbLabel(fallback.total - fallback.upload - fallback.download)
+        : '--';
+    return generateSection(
+      title: '套餐',
+      items: [
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.clock),
+          title: const Text('剩余时间'),
+          trailing: Text(leftTime),
+        ),
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.dataUsage),
+          title: const Text('剩余流量'),
+          trailing: Text(leftTraffic),
+        ),
+        ListItem.open(
+          leading: const GlyphIcon(AppGlyphs.profiles),
+          title: const Text('未使用套餐'),
+          trailing: Text('${unusedPlans.length} 个'),
+          widget: _UnusedPlansView(plans: unusedPlans),
+        ),
+      ],
+    );
+  }
+
+  Widget _getWalletSection(PanelUserInfo? info) {
+    final money = info == null ? '--' : '¥ ${info.money.toStringAsFixed(2)}';
+    return generateSection(
+      title: '钱包',
+      items: [
+        ListItem(
+          leading: const GlyphIcon(AppGlyphs.account),
+          title: const Text('余额'),
+          trailing: Text(money),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _logout() async {
+    final confirmed = await dialogs.showMessage(
+      title: '退出登录',
+      message: const TextSpan(text: '退出后网络代理将不可用，确定退出吗？'),
+      destructive: true,
+    );
+    if (confirmed != true || !mounted) return;
+    await globalState.safeRun(
+      ref.read(accountProvider.notifier).logout,
+      title: '退出登录',
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final developerMode = ref.watch(
-      appSettingProvider.select((state) => state.developerMode),
+    final account = ref.watch(accountProvider);
+    final profile = ref.watch(currentProfileProvider);
+    final tunEnabled = ref.watch(
+      patchClashConfigProvider.select((state) => state.tun.enable),
     );
     final items = [
-      Consumer(
-        builder: (_, ref, _) {
-          final state = ref.watch(moreToolsSelectorStateProvider);
-          if (state.navigationItems.isEmpty) {
-            return Container();
-          }
-          return generateSection(
-            items: state.navigationItems.map(_buildNavigationMenuItem),
-          );
-        },
+      _getAccountSection(account),
+      _getPlanSection(account.userInfo, profile, account.unusedPlans),
+      _getWalletSection(account.userInfo),
+      generateSection(
+        items: [
+          ListItem.open(
+            leading: const GlyphIcon(AppGlyphs.profiles),
+            title: Text(context.appLocalizations.accountOrders),
+            widget: const OrdersView(),
+          ),
+          ListItem.open(
+            leading: const GlyphIcon(AppGlyphs.account),
+            title: Text(context.appLocalizations.accountChange),
+            widget: const PasswordView(),
+          ),
+          ListItem(
+            leading: const GlyphIcon(AppGlyphs.refresh),
+            title: Text(context.appLocalizations.accountSync),
+            onTap: () => globalState.safeRun(
+              ref.read(accountProvider.notifier).syncSubscription,
+              title: context.appLocalizations.accountSync,
+            ),
+          ),
+        ],
       ),
-      _getSettingList(),
-      _getOtherList(developerMode),
+      _getSettingList(tunEnabled: tunEnabled),
+      _getAboutSection(),
+      generateSection(
+        items: [
+          ListItem(
+            leading: const GlyphIcon(AppGlyphs.close),
+            title: const Text('退出登录'),
+            onTap: _logout,
+          ),
+        ],
+      ),
     ];
     return Scaffold(
-      title: context.appLocalizations.tools,
-      body: Builder(
-        builder: (context) => PrismListView(
-          key: toolsStoreKey,
-          itemCount: items.length,
-          itemBuilder: (_, index) => items[index],
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: context.sectionsTopPadding,
-            bottom: 20 + context.bottomInset,
+      title: '我的',
+      body: Stack(
+        children: [
+          const Positioned.fill(child: GlobeBackdrop()),
+          Builder(
+            builder: (context) => PrismListView(
+              key: toolsStoreKey,
+              itemCount: items.length,
+              itemBuilder: (_, index) => items[index],
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: context.sectionsTopPadding,
+                bottom: 20 + context.bottomInset,
+              ),
+            ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> copyVersion(String version) async {
+    await Clipboard.setData(ClipboardData(text: version));
+    dialogs.showBanner('复制成功', level: BannerLevel.success);
+  }
+}
+
+/// 未使用套餐：从「我的」进入后再展示具体列表。
+class _UnusedPlansView extends StatelessWidget {
+  const _UnusedPlansView({required this.plans});
+
+  final List<PanelBought> plans;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    return Scaffold(
+      title: '未使用套餐',
+      body: Stack(
+        children: [
+          const Positioned.fill(child: GlobeBackdrop()),
+          if (plans.isEmpty)
+            Center(
+              child: Text(
+                '暂无未使用套餐',
+                style: AppTextStyle.body
+                    .of(context)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            )
+          else
+            ListView(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: context.sectionsTopPadding,
+                bottom: 20 + context.bottomInset,
+              ),
+              children: [
+                generateSection(
+                  items: [
+                    for (final plan in plans)
+                      ListItem(
+                        leading: const GlyphIcon(AppGlyphs.profiles),
+                        title: Text(plan.shopName),
+                        subtitle: Text(
+                          plan.datetime == null
+                              ? '待使用'
+                              : '购买于 ${plan.datetime!.year}-${_two(plan.datetime!.month)}-${_two(plan.datetime!.day)}',
+                        ),
+                        trailing: Text('¥ ${plan.price.toStringAsFixed(2)}'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+String _avatarUrl(String baseUrl, String avatar) {
+  if (avatar.isEmpty) return '';
+  if (avatar.startsWith('http://') || avatar.startsWith('https://')) {
+    return avatar;
+  }
+  return '$baseUrl$avatar';
+}
+
+String _two(int value) => value.toString().padLeft(2, '0');
+
+String _expireLabel(DateTime expire) {
+  final date = '${expire.year}-${_two(expire.month)}-${_two(expire.day)}';
+  final days = expire.difference(DateTime.now()).inDays;
+  return days > 0 ? '$date（剩 $days 天）' : '$date（已到期）';
+}
+
+String _gbLabel(int bytes) {
+  final gb = bytes / (1024 * 1024 * 1024);
+  return '${gb.toStringAsFixed(2)} GB';
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.label, required this.url});
+
+  final String label;
+  final String url;
+
+  static const _size = 44.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final initial = label.isEmpty ? '?' : label.substring(0, 1).toUpperCase();
+    final fallback = Container(
+      width: _size,
+      height: _size,
+      decoration: ShapeDecoration(
+        color: colorScheme.primaryContainer,
+        shape: AppShape.circle,
+      ),
+      child: Center(
+        child: Text(
+          initial,
+          style: AppTextStyle.headline
+              .of(context, emphasized: true)
+              .copyWith(color: colorScheme.onPrimaryContainer),
+        ),
+      ),
+    );
+    if (url.isEmpty) return fallback;
+    return ClipOval(
+      child: SizedBox.square(
+        dimension: _size,
+        child: Image.network(
+          url,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => fallback,
         ),
       ),
     );
@@ -142,45 +412,6 @@ class _ThemeItem extends StatelessWidget {
   }
 }
 
-class _BackupItem extends StatelessWidget {
-  const _BackupItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.cloudSync),
-      title: Text(context.appLocalizations.backupAndRestore),
-      widget: const BackupAndRestore(),
-    );
-  }
-}
-
-class _HotkeyItem extends StatelessWidget {
-  const _HotkeyItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.keyboard),
-      title: Text(context.appLocalizations.hotkeyManagement),
-      widget: const HotKeyView(),
-    );
-  }
-}
-
-class _AccessItem extends StatelessWidget {
-  const _AccessItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.appsList),
-      title: Text(context.appLocalizations.accessControl),
-      widget: const AccessView(),
-    );
-  }
-}
-
 class _GeneralItem extends StatelessWidget {
   const _GeneralItem();
 
@@ -190,58 +421,6 @@ class _GeneralItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.settings),
       title: Text(context.appLocalizations.general),
       widget: const GeneralView(),
-    );
-  }
-}
-
-class _AdvancedConfigItem extends StatelessWidget {
-  const _AdvancedConfigItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.wrench),
-      title: Text(context.appLocalizations.advancedConfig),
-      widget: const AdvancedConfigView(),
-    );
-  }
-}
-
-class _DisclaimerItem extends StatelessWidget {
-  const _DisclaimerItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.gavel),
-      title: Text(context.appLocalizations.disclaimer),
-      widget: const DisclaimerView(),
-    );
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  const _InfoItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.info),
-      title: Text(context.appLocalizations.about),
-      widget: const AboutView(),
-    );
-  }
-}
-
-class _DeveloperItem extends StatelessWidget {
-  const _DeveloperItem();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListItem.open(
-      leading: const GlyphIcon(AppGlyphs.cpu),
-      title: Text(context.appLocalizations.developerMode),
-      widget: const DeveloperView(),
     );
   }
 }

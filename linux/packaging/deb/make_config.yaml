@@ -1,8 +1,8 @@
-display_name: FlClash
-package_name: FlClash
+display_name: miCloud
+package_name: micloud
 maintainer:
-  name: chen08209
-  email: chen08209@gmail.com
+  name: looing
+  email: looing@users.noreply.github.com
 
 priority: optional
 section: x11
@@ -28,16 +28,16 @@ supported_mime_type:
   - x-scheme-handler/flclash
 
 keywords:
-  - FlClash
+  - miCloud
   - Clash
   - ClashMeta
   - Proxy
 
-generic_name: FlClash
+generic_name: miCloud
 
 categories:
   - Network
 
 startup_notify: true
 
-startup_wm_class: com.follow.clash
+startup_wm_class: io.github.looing.micloud

@@ -10,4 +10,6 @@ export 'logs.dart';
 export 'profiles/profiles.dart';
 export 'proxies/proxies.dart';
 export 'resources.dart';
+export 'simple_panel.dart';
+export 'store.dart';
 export 'tools.dart';

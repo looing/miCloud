@@ -176,10 +176,10 @@ void main() {
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': ['currentOutbound', 'trafficUsage', 'profiles'],
       });
+      // profiles 卡片已退役，回读时被过滤。
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.networkSpeed,
-        DashboardWidget.profiles,
       ]);
 
       final both = AppSettingProps.fromJson({
@@ -229,7 +229,6 @@ void main() {
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
         DashboardWidget.intranetIp,
-        DashboardWidget.profiles,
       ]);
     });
 
@@ -247,7 +246,6 @@ void main() {
       });
       expect(restored.dashboardWidgets, [
         DashboardWidget.currentOutbound,
-        DashboardWidget.profiles,
         DashboardWidget.connectionStats,
         DashboardWidget.networkTakeover,
         DashboardWidget.vpnButton,
@@ -259,10 +257,13 @@ void main() {
       expect(restored.acceptedDisclaimerVersion, lessThan(disclaimerVersion));
     });
 
-    test('every dashboard widget survives round-trip', () {
+    test('every active dashboard widget survives round-trip', () {
       const props = AppSettingProps(dashboardWidgets: DashboardWidget.values);
       final restored = roundTrip(props.toJson, AppSettingProps.fromJson);
-      expect(restored.dashboardWidgets, DashboardWidget.values);
+      expect(restored.dashboardWidgets, [
+        for (final widget in DashboardWidget.values)
+          if (widget != DashboardWidget.profiles) widget,
+      ]);
     });
 
     test('custom values survive round-trip', () {

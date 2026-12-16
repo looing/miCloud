@@ -53,6 +53,9 @@ Future<void> main(List<String> args) async {
   }
 
   final env = results['env'] as String;
+  if (env == 'stable') {
+    validateReleaseServices(Platform.environment);
+  }
   final rootDir = Directory.current.path;
   final skipped = packagesNotBuildingAssets(
     File(p.join(rootDir, 'pubspec.yaml')).readAsStringSync(),
@@ -124,8 +127,33 @@ List<String> createFlutterBuildArgs({
   return flutterBuildArgs;
 }
 
-Map<String, String> createBuildEnvironment(String env) {
-  return {'APP_ENV': env};
+const _serviceKeys = ['PANEL_BASE_URL', 'MICLOUD_BASE_URL', 'PANEL_WEB_URL'];
+
+void validateReleaseServices(Map<String, String> services) {
+  for (final key in _serviceKeys) {
+    final value = services[key]?.trim() ?? '';
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        RegExp(r'\s').hasMatch(value)) {
+      throw FormatException('Set $key to an HTTPS base URL');
+    }
+  }
+}
+
+Map<String, String> createBuildEnvironment(
+  String env, {
+  Map<String, String> services = const {},
+}) {
+  return {
+    'APP_ENV': env,
+    for (final key in _serviceKeys)
+      if (services[key]?.trim().isNotEmpty ?? false) key: services[key]!.trim(),
+  };
 }
 
 /// Packages whose build hook `pubspec.yaml` turns into a no-op.
@@ -164,7 +192,9 @@ Future<int> _package(
   required bool verbose,
 }) async {
   final file = File(p.join(rootDir, 'env.json'));
-  await file.writeAsString(jsonEncode(createBuildEnvironment(env)));
+  await file.writeAsString(
+    jsonEncode(createBuildEnvironment(env, services: Platform.environment)),
+  );
 
   final flutterBuildArgs = createFlutterBuildArgs(
     platform: platform,

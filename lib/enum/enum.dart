@@ -524,6 +524,7 @@ extension GeoResourceExt on GeoResource {
 
 enum PageLabel {
   dashboard,
+  store,
   proxies,
   profiles,
   tools,

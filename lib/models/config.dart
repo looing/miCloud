@@ -117,7 +117,6 @@ const List<DashboardWidget> defaultDashboardWidgets = [
   DashboardWidget.networkTakeover,
   DashboardWidget.intranetIp,
   DashboardWidget.serviceStatus,
-  DashboardWidget.profiles,
   DashboardWidget.proxyGroups,
   DashboardWidget.connectionStats,
 ];
@@ -129,7 +128,6 @@ final List<DashboardWidget> platformDefaultDashboardWidgets = system.isAndroid
         DashboardWidget.currentOutbound,
         DashboardWidget.networkSpeed,
         DashboardWidget.outboundMode,
-        DashboardWidget.profiles,
         DashboardWidget.proxyGroups,
       ]
     : defaultDashboardWidgets;
@@ -164,6 +162,7 @@ const _retiredDashboardWidgets = {
 };
 
 /// The current outbound card cannot be removed: a list without it predates it.
+/// The profiles card is retired: subscriptions are managed by the account.
 List<DashboardWidget> dashboardWidgetsFromJson(
   List<dynamic>? dashboardWidgets,
 ) {
@@ -175,6 +174,7 @@ List<DashboardWidget> dashboardWidgetsFromJson(
     return dashboardWidgets
         .map((e) => _legacyDashboardWidgets[e] ?? byName[e])
         .nonNulls
+        .where((widget) => widget != DashboardWidget.profiles)
         .toSet()
         .toList();
   }
@@ -193,7 +193,10 @@ List<DashboardWidget> dashboardWidgetsFromJson(
       !dashboardWidgets.every(_retiredDashboardWidgets.contains)) {
     return platformDefaultDashboardWidgets;
   }
-  return {DashboardWidget.currentOutbound, ...kept}.toList();
+  return {
+    DashboardWidget.currentOutbound,
+    ...kept.where((widget) => widget != DashboardWidget.profiles),
+  }.toList();
 }
 
 Object? _readSidebarExpanded(Map<dynamic, dynamic> json, String key) {
@@ -336,12 +339,12 @@ abstract class WindowProps with _$WindowProps {
 
 /// Four dashboard columns at full density beside the expanded sidebar, with
 /// room for the Windows and Linux title bar.
-const defaultWindowSize = Size(1280, 880);
+const defaultWindowSize = Size(1100, 720);
 
 extension WindowPropsExt on WindowProps {
   Size? get savedSize {
     final size = Size(width, height);
-    return size.isEmpty ? null : size;
+    return size.isEmpty || size == const Size(420, 760) ? null : size;
   }
 
   Size get size => savedSize ?? defaultWindowSize;

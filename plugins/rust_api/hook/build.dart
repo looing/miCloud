@@ -36,8 +36,37 @@ Map<String, String> _bindgenEnvironment(BuildInput input) {
       return {'LIBCLANG_PATH': directory.path};
     }
   }
+  // The Windows NDK can ship without libclang.dll. Respect the host
+  // LLVM installation selected for bindgen in that case.
+  if (Platform.isWindows) {
+    final path = Platform.environment['LIBCLANG_PATH'];
+    if (path != null && File('$path/libclang.dll').existsSync()) {
+      final triple = switch (input.config.code.targetArchitecture) {
+        Architecture.x64 => 'x86_64-linux-android',
+        Architecture.arm64 => 'aarch64-linux-android',
+        Architecture.arm => 'armv7-linux-androideabi',
+        _ => throw UnsupportedError('Unsupported Android architecture'),
+      };
+      final headers = triple.replaceFirst('armv7-', 'arm-');
+      final root = llvmRoot.path.replaceAll('\\', '/');
+      final resource = Directory('$root/lib/clang')
+          .listSync()
+          .whereType<Directory>()
+          .firstWhere(
+            (dir) => File('${dir.path}/include/stdbool.h').existsSync(),
+          );
+      final builtin = resource.path.replaceAll('\\', '/');
+      final suffix = triple.replaceAll('-', '_');
+      return {
+        'LIBCLANG_PATH': path,
+        'BINDGEN_EXTRA_CLANG_ARGS_$suffix':
+            '--sysroot="$root/sysroot" -I"$root/sysroot/usr/include/$headers" '
+            '-resource-dir="$builtin"',
+      };
+    }
+  }
   throw StateError(
-    'No libclang under ${llvmRoot.path} (lib or lib64); the NDK Flutter '
+    'No libclang under ${llvmRoot.path} (lib or lib64); on Windows set LIBCLANG_PATH to the directory containing libclang.dll. The NDK Flutter '
     'passed cannot run bindgen for rquickjs',
   );
 }

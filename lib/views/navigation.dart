@@ -12,56 +12,22 @@ class Navigation implements NavigationPort {
     bool openLogs = false,
     bool hasProxies = false,
   }) {
+    // 底部三页：首页（代理面板）/ 商店（套餐购买）/ 我的（账号与设置）。
     return [
       NavigationItem(
         glyph: AppGlyphs.dashboard,
         label: PageLabel.dashboard,
-        builder: (_) => const DashboardView(),
+        builder: (_) => const SimplePanelView(),
       ),
       NavigationItem(
-        glyph: AppGlyphs.proxies,
-        label: PageLabel.proxies,
-        builder: (_) => const ProxiesView(),
-        modes: hasProxies
-            ? [NavigationItemMode.mobile, NavigationItemMode.desktop]
-            : [],
+        glyph: AppGlyphs.star,
+        label: PageLabel.store,
+        builder: (_) => const StoreView(),
       ),
       NavigationItem(
-        glyph: AppGlyphs.profiles,
-        label: PageLabel.profiles,
-        builder: (_) => const ProfilesView(),
-      ),
-      NavigationItem(
-        glyph: AppGlyphs.requests,
-        label: PageLabel.requests,
-        builder: (_) => const RequestsView(),
-        modes: [NavigationItemMode.desktop, NavigationItemMode.moreFull],
-      ),
-      NavigationItem(
-        glyph: AppGlyphs.dns,
-        label: PageLabel.dns,
-        builder: (_) => const DnsQueriesView(),
-        modes: [NavigationItemMode.moreFull],
-      ),
-      NavigationItem(
-        glyph: AppGlyphs.resources,
-        label: PageLabel.resources,
-        builder: (_) => const ResourcesView(),
-        modes: [NavigationItemMode.more],
-      ),
-      NavigationItem(
-        glyph: AppGlyphs.logs,
-        label: PageLabel.logs,
-        builder: (_) => const LogsView(),
-        modes: openLogs
-            ? [NavigationItemMode.desktop, NavigationItemMode.more]
-            : [],
-      ),
-      NavigationItem(
-        glyph: AppGlyphs.tools,
+        glyph: AppGlyphs.account,
         label: PageLabel.tools,
         builder: (_) => const ToolsView(),
-        modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],
       ),
     ];
   }

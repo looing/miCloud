@@ -25,6 +25,44 @@ void main() {
       expect(setup.createBuildEnvironment('dev'), {'APP_ENV': 'dev'});
     });
 
+    test('stable builds require HTTPS for all three services', () {
+      const services = {
+        'PANEL_BASE_URL': 'https://panel.example.org',
+        'MICLOUD_BASE_URL': 'https://sub.example.org',
+        'PANEL_WEB_URL': 'https://web.example.org',
+      };
+      setup.validateReleaseServices(services);
+      for (final key in services.keys) {
+        for (final invalid in ['', 'http://test', 'https://a?secret=x']) {
+          expect(
+            () => setup.validateReleaseServices({...services, key: invalid}),
+            throwsFormatException,
+          );
+        }
+      }
+    });
+
+    test('only explicit service URLs reach each target', () {
+      const services = {
+        'PANEL_BASE_URL': 'https://panel.test',
+        'MICLOUD_BASE_URL': 'https://api.test',
+        'PANEL_WEB_URL': 'https://web.test',
+      };
+      expect(
+        setup.createBuildEnvironment(
+          'dev',
+          services: {...services, 'SECRET': 'ignored'},
+        ),
+        {'APP_ENV': 'dev', ...services},
+      );
+      for (final platform in ['android', 'linux', 'windows', 'macos']) {
+        expect(
+          setup.createFlutterBuildArgs(platform: platform, verbose: false),
+          contains('dart-define-from-file=env.json'),
+        );
+      }
+    });
+
     test('omits verbose from flutter build args by default', () {
       final args = setup.createFlutterBuildArgs(
         platform: 'android',
