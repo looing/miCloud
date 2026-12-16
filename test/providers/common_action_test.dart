@@ -157,16 +157,21 @@ void main() {
   });
 
   group('CommonAction.autoCheckUpdate', () {
-    test('returns without a network call when the setting is off', () async {
-      final container = buildContainer();
-      container
-          .read(appSettingProvider.notifier)
-          .update((state) => state.copyWith(autoCheckUpdate: false));
+    test(
+      'checks policy but suppresses optional updates when reminders are off',
+      () async {
+        final container = buildContainer();
+        container
+            .read(appSettingProvider.notifier)
+            .update((state) => state.copyWith(autoCheckUpdate: false));
 
-      await expectLater(
-        container.read(commonActionProvider.notifier).autoCheckUpdate(),
-        completion(isFalse),
-      );
-    });
+        await expectLater(
+          container
+              .read(commonActionProvider.notifier)
+              .autoCheckUpdate(check: () async => {'forceUpdate': false}),
+          completion(isFalse),
+        );
+      },
+    );
   });
 }

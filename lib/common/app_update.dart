@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:ffi' show Abi;
 import 'dart:io';
 import 'dart:isolate';
@@ -11,7 +10,65 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart';
 
-const releaseChecksumsName = 'SHA256SUMS';
+const updateChannel = String.fromEnvironment(
+  'UPDATE_CHANNEL',
+  defaultValue: 'stable',
+);
+
+typedef UpdateTarget = ({String platform, String arch, String format});
+
+UpdateTarget updateTarget(Abi abi, {required bool installed}) {
+  final arch = switch (abi) {
+    Abi.androidArm => 'arm',
+    Abi.androidArm64 ||
+    Abi.windowsArm64 ||
+    Abi.linuxArm64 ||
+    Abi.macosArm64 => 'arm64',
+    Abi.windowsX64 || Abi.linuxX64 || Abi.macosX64 || Abi.androidX64 => 'amd64',
+    _ => throw UnsupportedError('Unsupported architecture'),
+  };
+  final (platform, format) = switch (abi) {
+    Abi.androidArm || Abi.androidArm64 || Abi.androidX64 => ('android', 'apk'),
+    Abi.windowsX64 ||
+    Abi.windowsArm64 => ('windows', installed ? 'exe' : 'zip'),
+    Abi.linuxArm64 || Abi.linuxX64 => ('linux', 'any'),
+    Abi.macosArm64 || Abi.macosX64 => ('macos', 'dmg'),
+    _ => throw UnsupportedError('Unsupported platform'),
+  };
+  return (platform: platform, arch: arch, format: format);
+}
+
+class UpdateLine {
+  final String name;
+  final String format;
+  final Uri url;
+  final String? digest;
+  final int? size;
+
+  UpdateLine._(this.name, this.format, this.url, this.digest, this.size);
+
+  factory UpdateLine.parse(Map<String, dynamic> data, UpdateTarget target) {
+    final url = Uri.parse(data['downloadUrl'] as String);
+    final format = data['format'] as String;
+    final direct = data['downloadType'] == 'direct';
+    final digest = direct ? (data['sha256'] as String?)?.toLowerCase() : null;
+    final name = (data['name'] as String).trim();
+    if (data['platform'] != target.platform ||
+        data['arch'] != target.arch ||
+        (target.format == 'any'
+            ? !const ['AppImage', 'rpm', 'deb'].contains(format)
+            : format != target.format) ||
+        name.isEmpty ||
+        url.scheme != 'https' ||
+        url.host.isEmpty ||
+        url.userInfo.isNotEmpty ||
+        (!direct && data['downloadType'] != 'browser') ||
+        (direct && !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest ?? ''))) {
+      throw const FormatException('Invalid update line');
+    }
+    return UpdateLine._(name, format, url, digest, data['fileSize'] as int?);
+  }
+}
 
 sealed class UpdateDownload {
   const UpdateDownload(this.tag);
@@ -29,7 +86,9 @@ final class UpdateDownloading extends UpdateDownload {
 }
 
 final class UpdateReady extends UpdateDownload {
-  const UpdateReady(super.tag, this.path);
+  const UpdateReady(super.tag, this.path, {this.digest});
+
+  final String? digest;
 
   final String path;
 }
@@ -57,22 +116,6 @@ String? selfUpdateAssetSuffix(Abi abi, {required bool windowsInstalled}) {
 String releaseAssetName(String tag, String suffix) {
   final version = tag.startsWith('v') ? tag.substring(1) : tag;
   return '$appName-$version-$suffix';
-}
-
-Uri releaseAssetUri(String tag, String name) {
-  return Uri.https('github.com', '/$repository/releases/download/$tag/$name');
-}
-
-final _checksumLine = RegExp(r'^([0-9a-fA-F]{64}) [ *](?:\./)?(.+)$');
-
-String? releaseChecksum(String sums, String name) {
-  for (final line in const LineSplitter().convert(sums)) {
-    final match = _checksumLine.firstMatch(line.trim());
-    if (match != null && match[2] == name) {
-      return match[1]!.toLowerCase();
-    }
-  }
-  return null;
 }
 
 Future<String> fileSha256(String path) {

@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:fl_clash/account/panel_api.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
@@ -41,7 +43,12 @@ class Request {
         return client;
       },
     );
-    releaseDio = Dio(BaseOptions(headers: {'User-Agent': browserUa}));
+    releaseDio = Dio(
+      BaseOptions(
+        connectTimeout: const Duration(seconds: 10),
+        headers: {'User-Agent': browserUa},
+      ),
+    );
     releaseDio.httpClientAdapter = IOHttpClientAdapter(
       createHttpClient: () {
         return HttpClient()
@@ -104,64 +111,71 @@ class Request {
     }
   }
 
-  /// Null when this build is current; throws when GitHub cannot be asked.
-  Future<Map<String, dynamic>?> checkForUpdate() async {
-    final release = await latestRelease();
-    final remoteVersion = release['tag_name'] as String;
-    final version = globalState.packageInfo.version;
-    final hasUpdate =
-        compareVersions(remoteVersion.replaceAll('v', ''), version) > 0;
-    return hasUpdate ? release : null;
-  }
+  Future<Map<String, dynamic>?> checkForUpdate() =>
+      latestRelease(current: globalState.packageInfo.version);
 
-  /// The release page redirect still answers once the hourly API quota is spent.
-  Future<Map<String, dynamic>> latestRelease() async {
-    try {
-      final response = await dio.get<Map<String, dynamic>>(
-        'https://api.github.com/repos/$repository/releases/latest',
-        options: Options(responseType: ResponseType.json),
-      );
-      return response.data!;
-    } on DioException catch (error) {
-      commonPrint.log(
-        'latest release API failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-    }
-    final response = await dio.get<void>(
-      'https://github.com/$repository/releases/latest',
+  Future<Map<String, dynamic>?> latestRelease({
+    String current = '0.0.0',
+    UpdateTarget? target,
+  }) async {
+    final device =
+        target ??
+        updateTarget(
+          Abi.current(),
+          installed: system.isWindows && isInstalledWindowsBuild,
+        );
+    final response = await releaseDio.get<Map<String, dynamic>>(
+      '$defaultPanelBaseUrl/client/version/check',
+      queryParameters: {
+        'version': current,
+        'platform': device.platform,
+        'arch': device.arch,
+        'format': device.format,
+        'channel': updateChannel,
+      },
       options: Options(
+        responseType: ResponseType.json,
         followRedirects: false,
-        validateStatus: (status) => status != null && status < 400,
+        sendTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 10),
       ),
     );
-    final location = response.headers.value(HttpHeaders.locationHeader);
-    final segments = Uri.tryParse(location ?? '')?.pathSegments ?? const [];
-    final tagIndex = segments.indexOf('tag') + 1;
-    if (tagIndex == 0 || tagIndex >= segments.length) {
-      throw FormatException('No release tag in the redirect', location);
+    final envelope = response.data;
+    if (envelope?['code'] != 200) {
+      throw const FormatException('Update check failed');
     }
-    return {'tag_name': segments[tagIndex]};
+    final data = envelope!['data'] as Map<String, dynamic>;
+    if (data['hasUpdate'] == false) return null;
+    final version = data['version'] as String;
+    if (!RegExp(r'^\d{1,3}\.\d{1,3}\.\d{1,3}$').hasMatch(version) ||
+        compareVersions(version, current) <= 0) {
+      return null;
+    }
+    final lines = (data['lines'] as List)
+        .cast<Map<String, dynamic>>()
+        .where((e) => e['enabled'] != false)
+        .map((e) => UpdateLine.parse(e, device))
+        .toList();
+    if (lines.isEmpty) return null;
+    return {
+      'tag_name': 'v$version',
+      'body': data['changelog'] ?? '',
+      'forceUpdate': data['forceUpdate'] == true,
+      'lines': lines,
+    };
   }
 
   Future<String> downloadVerifiedRelease({
-    required String tag,
+    required UpdateLine line,
     required String name,
     required String directory,
     ProgressCallback? onReceiveProgress,
     CancelToken? cancelToken,
   }) async {
-    final sums = await releaseDio.getUri<String>(
-      releaseAssetUri(tag, releaseChecksumsName),
-      options: Options(responseType: ResponseType.plain),
-      cancelToken: cancelToken,
-    );
-    final expected = releaseChecksum(sums.data ?? '', name);
-    if (expected == null) {
-      throw ReleaseNotVerifiedException(name);
-    }
+    final expected = line.digest;
+    if (expected == null) throw ReleaseNotVerifiedException(name);
     final path = join(directory, name);
-    final uri = releaseAssetUri(tag, name);
+    final uri = line.url;
     if (app case final android?) {
       await android.downloadFile(
         uri,
@@ -178,7 +192,9 @@ class Request {
         cancelToken: cancelToken,
       );
     }
-    if (await fileSha256(path) != expected) {
+    if ((line.size != null && await File(path).length() != line.size) ||
+        await fileSha256(path) != expected) {
+      await File(path).safeDelete();
       throw ReleaseNotVerifiedException(name);
     }
     return path;

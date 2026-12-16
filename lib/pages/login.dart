@@ -84,7 +84,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 children: [
                   ErrorBanner(message: _error),
                   generateSection(
-                    title: 'panel 账号',
+                    title: 'miCloud 账号',
                     items: [
                       FormRow(
                         title: '邮箱',

@@ -6,11 +6,10 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// 商店：展示 panel 套餐，下拉刷新；点套餐选周期后钱包下单。
+/// 商店：展示 panel 套餐，手动刷新；点套餐选周期后钱包下单。
 class StoreView extends ConsumerStatefulWidget {
   const StoreView({super.key});
 
@@ -110,28 +109,79 @@ class _StoreViewState extends ConsumerState<StoreView> {
         ),
       );
     } else {
-      content = Column(
-        children: [
-          for (final cover in _covers)
-            _StoreCard(cover: cover, onTap: () => _openOrder(cover)),
-        ],
+      content = LayoutBuilder(
+        builder: (context, bounds) {
+          final wide = bounds.maxWidth >= 680 && _covers.length > 1;
+          final width = wide ? (bounds.maxWidth - 16) / 2 : bounds.maxWidth;
+          return Wrap(
+            spacing: 16,
+            children: [
+              for (final cover in _covers)
+                SizedBox(
+                  width: width,
+                  child: _StoreCard(
+                    cover: cover,
+                    onTap: () => _openOrder(cover),
+                  ),
+                ),
+            ],
+          );
+        },
       );
     }
+    final money = ref.watch(
+      accountProvider.select((value) => value.userInfo?.money),
+    );
     return Scaffold(
       title: '商店',
-      body: Stack(
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          context.sectionsTopPadding + 8,
+          16,
+          20 + context.bottomInset,
+        ),
         children: [
-          const Positioned.fill(child: GlobeBackdrop()),
-          RefreshIndicator(
-            onRefresh: _load,
-            child: ListView(
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: context.sectionsTopPadding,
-                bottom: 20 + context.bottomInset,
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 8,
+                          children: [
+                            Text(
+                              '选择套餐',
+                              style: AppTextStyle.headline.of(context),
+                            ),
+                            TextButton(
+                              onPressed: _loading ? null : _load,
+                              child: const Text('刷新'),
+                            ),
+                          ],
+                        ),
+                        if (money != null)
+                          Text(
+                            '钱包余额  ¥ ${money.toStringAsFixed(2)}',
+                            style: AppTextStyle.body
+                                .of(context)
+                                .copyWith(color: colorScheme.primary),
+                          ),
+                      ],
+                    ),
+                  ),
+                  content,
+                ],
               ),
-              children: [content],
             ),
           ),
         ],
@@ -140,7 +190,6 @@ class _StoreViewState extends ConsumerState<StoreView> {
   }
 }
 
-/// 选周期并下单：钱包余额足够直接成交，不足引导网页端充值。
 class _OrderSheet extends ConsumerStatefulWidget {
   const _OrderSheet({required this.cover});
 
@@ -329,7 +378,7 @@ class _StoreCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 spacing: 8,
                 children: [
-                  Flexible(
+                  Expanded(
                     child: Text(
                       cover.shopName,
                       maxLines: 1,
@@ -357,7 +406,6 @@ class _StoreCard extends StatelessWidget {
                             .copyWith(color: colorScheme.onPrimaryContainer),
                       ),
                     ),
-                  const Spacer(),
                   Text(
                     _price,
                     style: AppTextStyle.headline
@@ -366,6 +414,13 @@ class _StoreCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (cover.bandwidth > 0)
+                Text(
+                  '${cover.bandwidth} GB  ·  ${cover.speedLimit == 0 ? '不限速' : '${cover.speedLimit} MB/s'}',
+                  style: AppTextStyle.subheadline
+                      .of(context)
+                      .copyWith(color: colorScheme.onSurfaceVariant),
+                ),
               for (final feature in cover.features)
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

@@ -50,13 +50,6 @@ void main() {
     });
   });
 
-  test('updates use miCloud releases', () {
-    expect(
-      releaseAssetUri('v1.0.0', 'SHA256SUMS').toString(),
-      'https://github.com/looing/miCloud/releases/download/v1.0.0/SHA256SUMS',
-    );
-  });
-
   test('releaseAssetName drops the tag prefix', () {
     expect(
       releaseAssetName('v0.9.3', 'android-arm64-v8a.apk'),
@@ -64,31 +57,12 @@ void main() {
     );
   });
 
-  group('releaseChecksum', () {
-    const digest =
-        'ff6a953c0f5c12e6bdc97b49428b565b64c4a62d85e50081823ba297407529b1';
-
-    test('reads the entry sha256sum wrote for a file', () {
-      final sums =
-          '$digest  ./miCloud-0.9.2-android-arm64-v8a.apk\n'
-          '${'0' * 64}  ./miCloud-0.9.2-windows-amd64-setup.exe\n';
-
-      expect(
-        releaseChecksum(sums, 'miCloud-0.9.2-android-arm64-v8a.apk'),
-        digest,
-      );
-    });
-
-    test('accepts the binary marker, upper case and CRLF', () {
-      final sums = '${digest.toUpperCase()} *miCloud.apk\r\n';
-
-      expect(releaseChecksum(sums, 'miCloud.apk'), digest);
-    });
-
-    test('answers null for a file the listing does not name', () {
-      expect(releaseChecksum('$digest  ./other.apk\n', 'miCloud.apk'), isNull);
-      expect(releaseChecksum('not a listing', 'miCloud.apk'), isNull);
-    });
+  test('targets installed and portable packages separately', () {
+    expect(updateTarget(Abi.windowsX64, installed: true).format, 'exe');
+    expect(updateTarget(Abi.windowsX64, installed: false).format, 'zip');
+    expect(updateTarget(Abi.macosArm64, installed: false).format, 'dmg');
+    expect(updateTarget(Abi.linuxX64, installed: false).format, 'any');
+    expect(updateTarget(Abi.androidArm, installed: false).arch, 'arm');
   });
 
   test('fileSha256 hashes the file on disk', () async {

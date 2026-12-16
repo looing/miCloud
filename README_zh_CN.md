@@ -2,7 +2,7 @@
 
 miCloud 是基于 [FlClash](https://github.com/chen08209/FlClash) 开发的客户端，支持 Android、Windows、Linux 和 macOS。登录后可同步订阅、购买套餐、查看订单和管理账户。
 
-[下载正式版](https://github.com/looing/miCloud/releases/latest) · [构建与联调](CLIENT_BUILD.md) · [发布指南](RELEASE.md)
+[构建与联调](CLIENT_BUILD.md) · [发布指南](RELEASE.md)
 
 ## 开发
 

@@ -1,5 +1,6 @@
 import 'dart:async';
-import 'dart:math' as math;
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 
 import 'package:fl_clash/account/account.dart';
 import 'package:fl_clash/common/common.dart';
@@ -31,23 +32,11 @@ class SimplePanelView extends ConsumerStatefulWidget {
   ConsumerState<SimplePanelView> createState() => _SimplePanelViewState();
 }
 
-class _SimplePanelViewState extends ConsumerState<SimplePanelView>
-    with SingleTickerProviderStateMixin {
+class _SimplePanelViewState extends ConsumerState<SimplePanelView> {
   bool _busy = false;
 
   /// 当前忙碌是“打开代理”还是“关闭代理”，供提示文案使用。
   bool _starting = false;
-
-  late final AnimationController _sweep = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void dispose() {
-    _sweep.dispose();
-    super.dispose();
-  }
 
   Group? _primaryGroup(List<Group> groups) {
     return groups
@@ -62,8 +51,6 @@ class _SimplePanelViewState extends ConsumerState<SimplePanelView>
       _busy = true;
       _starting = !running;
     });
-    _sweep.repeat();
-    final startedAt = DateTime.now();
     try {
       final setupAction = ref.read(setupActionProvider.notifier);
       if (running) {
@@ -95,16 +82,7 @@ class _SimplePanelViewState extends ConsumerState<SimplePanelView>
         level: BannerLevel.error,
       );
     } finally {
-      // 保证“正在打开/关闭”动效至少展示一瞬，避免一闪而过。
-      const minShow = Duration(milliseconds: 900);
-      final elapsed = DateTime.now().difference(startedAt);
-      if (elapsed < minShow) {
-        await Future.delayed(minShow - elapsed);
-      }
       if (mounted) {
-        _sweep
-          ..stop()
-          ..value = 0;
         setState(() {
           _busy = false;
         });
@@ -168,317 +146,436 @@ class _SimplePanelViewState extends ConsumerState<SimplePanelView>
     final running = ref.watch(isStartProvider);
     final alerts = _accountAlerts(ref.watch(accountProvider));
     final colorScheme = context.colorScheme;
-    final foreground = running ? colorScheme.onPrimary : colorScheme.primary;
+    final account = ref.watch(accountProvider);
     final currentLabel = (selectedName?.isNotEmpty ?? false)
         ? selectedName!
         : '暂无节点';
-    final controls = Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: context.sectionsTopPadding,
-      ),
-      child: Column(
+
+    final days = account.planLeftDay;
+    final left = account.trafficLeftGb;
+    final total = account.trafficTotalGb;
+    final ratio = left != null && total != null && total > 0
+        ? (left / total).clamp(0.0, 1.0)
+        : null;
+    final muted = AppTextStyle.subheadline
+        .of(context)
+        .copyWith(color: colorScheme.onSurfaceVariant);
+    final controls = _card(
+      context,
+      '连接设置',
+      '同步订阅',
+      _syncing ? '同步中…' : null,
+      _syncing ? null : _sync,
+      Column(
         children: [
-          if (alerts.isNotEmpty)
-            generateSection(
-              items: [
-                for (final alert in alerts)
-                  ListItem(
-                    leading: GlyphIcon(
-                      AppGlyphs.warning,
-                      color: alert.danger
-                          ? colorScheme.error
-                          : colorScheme.onSurfaceVariant,
-                    ),
-                    title: Text(
-                      alert.text,
-                      style: AppTextStyle.body
-                          .of(context)
-                          .copyWith(
-                            color: alert.danger ? colorScheme.error : null,
-                          ),
-                    ),
-                    onTap: () {
-                      ref
-                          .read(currentPageLabelProvider.notifier)
-                          .toPage(PageLabel.store);
-                    },
-                  ),
-              ],
-            ),
-          generateSection(
-            items: [
-              if (group == null || rawGroup == null || options.isEmpty)
-                const ListItem(
-                  leading: GlyphIcon(AppGlyphs.proxies),
-                  title: Text('暂无可选节点，请先登录并同步订阅'),
-                )
-              else
-                ListItem.open(
-                  leading: const GlyphIcon(AppGlyphs.proxies),
-                  title: Text(currentLabel),
-                  widget: _NodePickerSheet(groupName: group.name),
-                  forceFull: false,
-                  trailing: Text(
-                    delayLabel ?? '',
-                    style: AppTextStyle.footnote
-                        .of(context)
-                        .copyWith(color: colorScheme.onSurfaceVariant),
-                  ),
-                ),
-              ListItem<Mode>.options(
-                leading: const GlyphIcon(AppGlyphs.rules),
-                title: const Text('代理模式'),
-                options: const [Mode.rule, Mode.global],
-                value: mode == Mode.global ? Mode.global : Mode.rule,
-                textBuilder: (value) => value.label,
-                onChanged: (value) {
-                  ref
-                      .read(patchClashConfigProvider.notifier)
-                      .update((state) => state.copyWith(mode: value));
-                },
+          if (group == null || rawGroup == null || options.isEmpty)
+            const ListItem(
+              leading: GlyphIcon(AppGlyphs.proxies),
+              title: Text('暂无节点，请同步订阅'),
+            )
+          else
+            ListItem.open(
+              leading: const GlyphIcon(AppGlyphs.proxies),
+              title: Text(
+                currentLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ],
+              widget: _NodePickerSheet(groupName: group.name),
+              forceFull: false,
+              trailing: Text(
+                delayLabel ?? '切换',
+                style: AppTextStyle.footnote
+                    .of(context)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+          ListItem<Mode>.options(
+            leading: const GlyphIcon(AppGlyphs.rules),
+            title: const Text('代理模式'),
+            options: const [Mode.rule, Mode.global],
+            value: mode == Mode.global ? Mode.global : Mode.rule,
+            textBuilder: (value) => value == Mode.global ? '全局' : '规则',
+            onChanged: (value) {
+              ref
+                  .read(patchClashConfigProvider.notifier)
+                  .update((state) => state.copyWith(mode: value));
+            },
           ),
         ],
       ),
     );
-    final toggle = _buildProxyToggle(
+    final plan = _card(
       context,
-      running: running,
-      colorScheme: colorScheme,
-      foreground: foreground,
+      '我的套餐',
+      '购买套餐',
+      null,
+      () {
+        ref.read(currentPageLabelProvider.notifier).toPage(PageLabel.store);
+      },
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: left == null ? '—' : '${left.toStringAsFixed(2)} GB',
+                    style: AppTextStyle.headline
+                        .of(context)
+                        .copyWith(fontSize: 21),
+                  ),
+                  TextSpan(
+                    text: total == null
+                        ? ' 剩余'
+                        : ' 剩余 / ${total.toStringAsFixed(1)} GB',
+                    style: muted,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            ClipPath(
+              clipper: const ShapeBorderClipper(shape: AppShape.sm),
+              child: ColoredBox(
+                color: colorScheme.surfaceContainerHighest,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FractionallySizedBox(
+                    widthFactor: ratio ?? 0,
+                    child: Container(
+                      height: 6,
+                      color: ratio != null && ratio <= 0.1
+                          ? colorScheme.error
+                          : colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              days == null
+                  ? '有效期待同步'
+                  : days < 0
+                  ? '长期有效'
+                  : days == 0
+                  ? '今天到期'
+                  : '还有 $days 天到期',
+              style: muted,
+            ),
+          ],
+        ),
+      ),
     );
     return Scaffold(
       title: '首页',
       body: LayoutBuilder(
         builder: (context, bounds) {
-          final wide = system.isDesktop && bounds.maxWidth >= 720;
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: GlobeBackdrop(
-                  active: running,
-                  zoom: 1.5,
-                  alignment: wide ? 0.78 : 0.55,
-                ),
-              ),
-              if (wide)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    0,
-                    16,
-                    16 + context.bottomInset,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 5,
-                        child: Center(
-                          child: SingleChildScrollView(child: controls),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 6,
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: toggle,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Column(
+          // During a window resize the outgoing sidebar can still occupy
+          // most of the width for one frame.
+          final wide = bounds.maxWidth >= 720;
+          final gap = wide ? 20.0 : 14.0;
+          final content = SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              wide ? 20 : 16,
+              context.sectionsTopPadding + 8,
+              wide ? 20 : 16,
+              context.bottomInset + 20,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: bounds.maxHeight * 0.65,
+                    UpdateStatusSlot(gap: gap),
+                    _hero(context, running, wide, currentLabel),
+                    SizedBox(height: gap),
+                    if (alerts.isNotEmpty)
+                      generateSection(
+                        items: [
+                          for (final alert in alerts)
+                            ListItem(
+                              leading: GlyphIcon(
+                                AppGlyphs.warning,
+                                color: alert.danger
+                                    ? colorScheme.error
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                              title: Text(
+                                alert.text,
+                                style: AppTextStyle.body
+                                    .of(context)
+                                    .copyWith(
+                                      color: alert.danger
+                                          ? colorScheme.error
+                                          : null,
+                                    ),
+                              ),
+                              onTap: () {
+                                ref
+                                    .read(currentPageLabelProvider.notifier)
+                                    .toPage(PageLabel.store);
+                              },
+                            ),
+                        ],
                       ),
-                      child: SingleChildScrollView(child: controls),
-                    ),
-                    Expanded(
-                      flex: 4,
-                      child: Center(
-                        child: FittedBox(fit: BoxFit.scaleDown, child: toggle),
-                      ),
-                    ),
-                    SizedBox(height: 16 + context.bottomInset),
+
+                    if (wide)
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: gap,
+                          children: [
+                            Expanded(child: controls),
+                            Expanded(child: plan),
+                          ],
+                        ),
+                      )
+                    else ...[
+                      controls,
+                      SizedBox(height: gap),
+                      plan,
+                    ],
                   ],
                 ),
-            ],
+              ),
+            ),
+          );
+          if (bounds.maxWidth >= 300) return content;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: 300, child: content),
           );
         },
       ),
     );
   }
 
-  /// 圆形代理开关：光晕 + 投影，切换时颜色、阴影与内容带过渡动效。
-  Widget _buildProxyToggle(
-    BuildContext context, {
-    required bool running,
-    required ColorScheme colorScheme,
-    required Color foreground,
-  }) {
-    final primary = colorScheme.primary;
-    final label = _busy
-        ? (_starting ? '正在打开…' : '正在关闭…')
-        : (running ? '关闭代理' : '打开代理');
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 固定高度包裹、光晕允许溢出，让按钮与状态行的间距更紧凑。
-        SizedBox(
-          height: 200,
-          child: Stack(
-            clipBehavior: Clip.none,
-            alignment: Alignment.center,
-            children: [
-              // 外层光晕：运行中更浓，切换时渐变。
-              SizedBox(
-                width: 252,
-                height: 252,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        primary.withValues(alpha: running ? 0.3 : 0.14),
-                        primary.withValues(alpha: 0),
-                      ],
-                      stops: const [0.38, 1],
+  bool _syncing = false;
+  Future<void> _sync() async {
+    setState(() => _syncing = true);
+    try {
+      final account = ref.read(accountProvider.notifier);
+      await globalState.safeRun(() async {
+        final ok = await account.syncSubscription();
+        if (mounted && ok) {
+          await account.refreshUserInfo();
+          if (mounted) dialogs.showBanner('订阅已同步');
+        }
+      }, title: '同步订阅');
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  Widget _card(
+    BuildContext context,
+    String title,
+    String action,
+    String? pending,
+    VoidCallback? onTap,
+    Widget child,
+  ) {
+    final colors = context.colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: AppShape.lg.copyWith(
+          side: BorderSide(
+            color: colors.outlineVariant.withValues(alpha: 0.46),
+          ),
+        ),
+        color: colors.surfaceContainerLow,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 18, right: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: AppTextStyle.headline.of(context),
                     ),
                   ),
-                ),
+                  TextButton(onPressed: onTap, child: Text(pending ?? action)),
+                ],
               ),
-              // 主按钮：填充色由 PressSurface 平滑过渡，投影随状态增强。
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: running
-                          ? primary.withValues(alpha: 0.45)
-                          : const Color(0x1F000000),
-                      blurRadius: running ? 34 : 16,
-                      spreadRadius: running ? 5 : 0,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+            ),
+            child,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _hero(BuildContext context, bool running, bool wide, String node) {
+    const white = Color(0xFFFFFFFF);
+    final accent = running ? const Color(0xFF006955) : const Color(0xFF254CB7);
+    final size = wide ? 112.0 : 86.0;
+    return ClipPath(
+      clipper: const ShapeBorderClipper(shape: AppShape.lg),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: running ? const Color(0xFF096761) : const Color(0xFF203E89),
+        ),
+        child: CustomPaint(
+          painter: const _FlowPainter(),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: wide ? 40 : 22,
+              vertical: wide ? 54 : 34,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        spacing: 8,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: running
+                                  ? const Color(0xFF6DF3BF)
+                                  : const Color(0xFFB0CBFF),
+                            ),
+                          ),
+                          Flexible(
+                            child: Text(
+                              'miCloud',
+                              style: AppTextStyle.body
+                                  .of(context, emphasized: true)
+                                  .copyWith(color: white, letterSpacing: 0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        _busy
+                            ? (_starting ? '连接中…' : '断开中…')
+                            : running
+                            ? '已连接'
+                            : '未连接',
+                        style: AppTextStyle.headline
+                            .of(context)
+                            .copyWith(
+                              color: white,
+                              fontSize: wide ? 36 : 28,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        node,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.body
+                            .of(context)
+                            .copyWith(color: const Color(0xFFDDEAFF)),
+                      ),
+                    ],
+                  ),
                 ),
-                child: PressSurface(
-                  fill: running ? primary : colorScheme.primaryContainer,
-                  shape: AppShape.circle,
-                  onPressed: _busy ? null : _toggleProxy,
-                  child: TweenAnimationBuilder<double>(
-                    key: ValueKey(running),
-                    tween: Tween(begin: 0.94, end: 1),
-                    duration: const Duration(milliseconds: 360),
-                    curve: Curves.easeOutBack,
-                    builder: (context, scale, child) {
-                      return Transform.scale(scale: scale, child: child);
-                    },
+                SizedBox(width: wide ? 40 : 16),
+                Container(
+                  margin: EdgeInsets.symmetric(horizontal: wide ? 30 : 0),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: white.withValues(alpha: 0.16),
+                    border: Border.all(color: white.withValues(alpha: 0.28)),
+                  ),
+                  child: PressSurface(
+                    shape: AppShape.circle,
+                    fill: white,
+                    onPressed: _busy ? null : _toggleProxy,
                     child: SizedBox.square(
-                      dimension: 150,
+                      dimension: size,
                       child: Center(
-                        child: TweenAnimationBuilder<Color?>(
-                          tween: ColorTween(end: foreground),
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, color, _) {
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 8,
-                              children: [
-                                GlyphIcon(
-                                  AppGlyphs.vpn,
-                                  size: 40,
-                                  color: color,
-                                ),
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 220),
-                                  transitionBuilder: (child, animation) {
-                                    return FadeTransition(
-                                      opacity: animation,
-                                      child: ScaleTransition(
-                                        scale: animation,
-                                        child: child,
-                                      ),
-                                    );
-                                  },
-                                  child: Text(
-                                    label,
-                                    key: ValueKey(label),
-                                    style: AppTextStyle.body
-                                        .of(context, emphasized: true)
-                                        .copyWith(color: color),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 5,
+                          children: [
+                            GlyphIcon(
+                              AppGlyphs.vpn,
+                              size: wide ? 36 : 28,
+                              color: accent,
+                            ),
+                            Text(
+                              _busy
+                                  ? '请稍候'
+                                  : running
+                                  ? '断开'
+                                  : '连接',
+                              style: AppTextStyle.body
+                                  .of(context, emphasized: true)
+                                  .copyWith(color: accent),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              // 进行中：外圈扫描（打开顺时针，关闭逆时针）。
-              if (_busy)
-                AnimatedBuilder(
-                  animation: _sweep,
-                  builder: (context, _) {
-                    return CustomPaint(
-                      size: const Size.square(172),
-                      painter: _SweepRingPainter(
-                        progress: _sweep.value,
-                        color: primary,
-                        clockwise: _starting,
-                      ),
-                    );
-                  },
-                ),
-            ],
+              ],
+            ),
           ),
         ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 320),
-              curve: Curves.easeOutCubic,
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: running ? primary : colorScheme.outline,
-              ),
-            ),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: Text(
-                running ? '代理运行中' : '代理未开启',
-                key: ValueKey(running),
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-            ),
-          ],
-        ),
-      ],
+      ),
     );
   }
+}
+
+class _FlowPainter extends CustomPainter {
+  const _FlowPainter();
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    final center = Offset(w * 0.83, h * 0.5);
+    for (var i = 1; i <= 7; i++) {
+      canvas.drawCircle(
+        center,
+        h * (0.28 + i * 0.14),
+        Paint()..color = const Color(0x08FFFFFF),
+      );
+    }
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (var i = 0; i < 23; i++) {
+      final t = i / 22;
+      pen.color = const Color(0xFFFFFFFF).withValues(alpha: 0.07 + t * 0.12);
+      canvas.drawPath(
+        Path()
+          ..moveTo(w * 0.12, h * (1.1 + t * 0.36))
+          ..cubicTo(
+            w * 0.53,
+            h * (1.1 - t * 1.55),
+            w * 0.66,
+            h * (0.25 + t * 1.36),
+            w * 1.08,
+            h * (t - 0.43),
+          ),
+        pen,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FlowPainter oldDelegate) => false;
 }
 
 /// 节点选择面板：每项带测速图标，顶部一键测速。
@@ -510,7 +607,7 @@ class _NodePickerSheet extends ConsumerWidget {
         padding: EdgeInsets.only(
           left: 16,
           right: 16,
-          top: context.sectionsTopPadding,
+          top: context.sectionsTopPadding + 8,
           bottom: 20 + context.bottomInset,
         ),
         children: [
@@ -632,71 +729,5 @@ class _NodeRow extends ConsumerWidget {
         Navigator.of(context).pop();
       },
     );
-  }
-}
-
-/// 扫描进度环：弧面带拖尾渐变、头部高亮小圆点；打开时顺时针，关闭时逆时针。
-class _SweepRingPainter extends CustomPainter {
-  const _SweepRingPainter({
-    required this.progress,
-    required this.color,
-    this.clockwise = true,
-  });
-
-  final double progress;
-  final Color color;
-  final bool clockwise;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final radius = size.shortestSide / 2 - 3;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    // 底环
-    canvas.drawCircle(
-      center,
-      radius,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..color = color.withValues(alpha: 0.14),
-    );
-    // 扫描弧：顺时针时角度递增，逆时针时角度递减。
-    const sweep = math.pi * 0.78;
-    final direction = clockwise ? 1.0 : -1.0;
-    final start = direction * progress * 2 * math.pi - math.pi / 2;
-    final headAngle = clockwise ? start + sweep : start;
-    final fade = color.withValues(alpha: 0);
-    canvas.drawArc(
-      rect,
-      start,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.5
-        ..strokeCap = StrokeCap.round
-        ..shader = SweepGradient(
-          startAngle: start,
-          endAngle: start + sweep,
-          colors: clockwise ? [fade, color] : [color, fade],
-        ).createShader(rect),
-    );
-    // 弧的头部亮点（始终位于运动方向的前端）
-    canvas.drawCircle(
-      Offset(
-        center.dx + radius * math.cos(headAngle),
-        center.dy + radius * math.sin(headAngle),
-      ),
-      3,
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _SweepRingPainter oldDelegate) {
-    return oldDelegate.progress != progress ||
-        oldDelegate.color != color ||
-        oldDelegate.clockwise != clockwise;
   }
 }

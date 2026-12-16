@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:fl_clash/common/app_update.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/exception.dart';
 import 'package:fl_clash/common/request.dart';
@@ -20,24 +21,6 @@ class _StalledHttpClient extends Fake implements HttpClient {
   @override
   Future<HttpClientRequest> openUrl(String method, Uri url) =>
       Completer<HttpClientRequest>().future;
-}
-
-class _HostAdapter implements HttpClientAdapter {
-  _HostAdapter(this.byHost);
-
-  final Map<String, ResponseBody Function()> byHost;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    return byHost[options.uri.host]!();
-  }
-
-  @override
-  void close({bool force = false}) {}
 }
 
 class _PathAdapter implements HttpClientAdapter {
@@ -89,55 +72,63 @@ void main() {
     );
   });
 
-  group('latestRelease', () {
-    Request requestAnswering(Map<String, ResponseBody Function()> byHost) {
-      return Request()..dio.httpClientAdapter = _HostAdapter(byHost);
+  const target = (platform: 'android', arch: 'arm64', format: 'apk');
+  const browser = {
+    'platform': 'android',
+    'arch': 'arm64',
+    'format': 'apk',
+    'name': 'Main',
+    'downloadType': 'browser',
+    'downloadUrl': 'https://example.test/package',
+  };
+  test('rejects invalid update lines', () {
+    for (final changes in [
+      {'arch': 'arm'},
+      {'downloadType': 'direct'},
+      {'downloadUrl': 'http://example.test'},
+    ]) {
+      expect(
+        () => UpdateLine.parse({...browser, ...changes}, target),
+        throwsFormatException,
+      );
     }
-
-    test('reads the release from the API', () async {
-      final request = requestAnswering({
-        'api.github.com': () => ResponseBody.fromString(
-          '{"tag_name":"v1.2.3","body":"notes"}',
-          200,
-          headers: {
-            Headers.contentTypeHeader: [Headers.jsonContentType],
-          },
-        ),
-      });
-
-      expect(await request.latestRelease(), {
-        'tag_name': 'v1.2.3',
-        'body': 'notes',
-      });
-    });
-
-    test(
-      'falls back to the release page when the API is rate limited',
-      () async {
-        final request = requestAnswering({
-          'api.github.com': () => ResponseBody.fromString('{}', 403),
-          'github.com': () => ResponseBody.fromString(
-            '',
-            302,
+  });
+  group('latestRelease', () {
+    Future<Map<String, dynamic>?> check(Map<String, dynamic> data) {
+      final request = Request()
+        ..releaseDio.httpClientAdapter = _PathAdapter({
+          '/client/version/check': () => ResponseBody.fromString(
+            jsonEncode({'code': 200, 'data': data}),
+            200,
             headers: {
-              HttpHeaders.locationHeader: [
-                'https://github.com/owner/repo/releases/tag/v1.2.4',
-              ],
+              Headers.contentTypeHeader: [Headers.jsonContentType],
             },
           ),
         });
+      return request.latestRelease(current: '1.0.0', target: target);
+    }
 
-        expect(await request.latestRelease(), {'tag_name': 'v1.2.4'});
-      },
-    );
-
-    test('fails instead of answering when neither endpoint does', () async {
-      final request = requestAnswering({
-        'api.github.com': () => ResponseBody.fromString('{}', 403),
-        'github.com': () => ResponseBody.fromString('', 503),
+    test('reads forced browser update from panel', () async {
+      final result = await check({
+        'hasUpdate': true,
+        'version': '1.2.3',
+        'forceUpdate': true,
+        'lines': [browser],
       });
-
-      await expectLater(request.latestRelease(), throwsA(isA<DioException>()));
+      expect(result?['tag_name'], 'v1.2.3');
+      expect(result?['forceUpdate'], true);
+      expect((result?['lines'] as List<UpdateLine>).single.digest, isNull);
+    });
+    test('ignores older releases', () async {
+      expect(
+        await check({
+          'hasUpdate': true,
+          'version': '0.9.0',
+          'lines': [browser],
+        }),
+        isNull,
+      );
+      expect(await check({'hasUpdate': false}), isNull);
     });
   });
 
@@ -153,26 +144,27 @@ void main() {
 
     tearDown(() => directory.delete(recursive: true));
 
-    Request requestServing(String sums, List<int> asset) {
+    Request requestServing(List<int> asset) {
       return Request()
         ..releaseDio.httpClientAdapter = _PathAdapter({
-          '/$repository/releases/download/v1.2.3/SHA256SUMS': () =>
-              ResponseBody.fromString(sums, 200),
-          '/$repository/releases/download/v1.2.3/$name': () =>
-              ResponseBody.fromBytes(asset, 200),
+          '/package': () => ResponseBody.fromBytes(asset, 200),
         });
     }
 
     Future<String> download(Request request) {
       return request.downloadVerifiedRelease(
-        tag: 'v1.2.3',
+        line: UpdateLine.parse({
+          ...browser,
+          'downloadType': 'direct',
+          'sha256': digest,
+        }, target),
         name: name,
         directory: directory.path,
       );
     }
 
     test('keeps a file matching the published digest', () async {
-      final request = requestServing('$digest  ./$name\n', package);
+      final request = requestServing(package);
 
       final path = await download(request);
 
@@ -180,16 +172,7 @@ void main() {
     });
 
     test('refuses a file that does not match', () async {
-      final request = requestServing('$digest  ./$name\n', utf8.encode('x'));
-
-      await expectLater(
-        download(request),
-        throwsA(isA<ReleaseNotVerifiedException>()),
-      );
-    });
-
-    test('refuses an asset the listing does not name', () async {
-      final request = requestServing('$digest  ./other.apk\n', package);
+      final request = requestServing(utf8.encode('x'));
 
       await expectLater(
         download(request),

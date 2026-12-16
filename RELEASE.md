@@ -6,7 +6,7 @@
 
 | 变量 | 用途 | 示例 |
 | --- | --- | --- |
-| `PANEL_BASE_URL` | 登录、账户、套餐、订单 API | `https://panel.example.com` |
+| `PANEL_BASE_URL` | 登录、账户、套餐、订单和更新 API | `https://panel.example.com` |
 | `MICLOUD_BASE_URL` | micloud-always 订阅 API，程序会拼接 `/slin/user` | `https://sub.example.com` |
 | `PANEL_WEB_URL` | 用户端网页钱包 | `https://web.example.com` |
 
@@ -32,10 +32,19 @@ git push origin v1.0.0
 
 [miCloud Release](https://github.com/looing/miCloud/actions/workflows/build.yaml) 仅由推送 `v` 开头的标签触发。要求 `v主版本.次版本.修订号`，每段 0 到 999，不带前导零。CI 在临时工作区设置 pubspec 版本，构建号为 `主版本 × 1000000 + 次版本 × 1000 + 修订号 + 1`，无需手动修改源码版本。禁止覆盖已发布的标签。请按顺序发布，避免并行发布不同版本。
 
-配置缺失会在打包前失败。仅缺少变量或密钥时，补齐后在该次 Actions 运行选择 Re-run all jobs。若代码有误，修复后推送新标签。全部平台成功、产物检查及 SHA256SUMS 校验完成才会公开 Release。发布任务中断后若已存在同名草稿，检查资产完整性后再处理草稿。
+配置缺失会在打包前失败。仅缺少变量或密钥时，补齐后在该次 Actions 运行选择 Re-run all jobs。若代码有误，修复后推送新标签。四个平台通过校验后，从本次 Actions 运行的 Artifacts 下载 `miCloud-v1.0.0`。解压得到各平台安装包和 SHA256SUMS。标签只触发打包，用户看不到未在面板发布的新版本。请自行留存产物，Actions 的文件有保留期限。
+
+## 在 Panel 发布
+
+1. 部署 Panel 后端和前端，确认 Flyway 已执行 V28。反向代理需要允许客户端匿名访问 `GET /client/version/check`。自定义白名单也要包含该路径。
+2. 将安装包上传到自己管理的 HTTPS 下载站、对象存储或网盘。不要将 Actions 产物的临时下载链接填入面板。
+3. 在「客户端管理」新增版本，选择正式版，填写 `1.0.0` 和更新说明，先存草稿。正式打包使用 stable，`dart setup.dart <platform> --env pre` 使用 beta。独立 flutter build 可通过 `--dart-define=UPDATE_CHANNEL=beta` 切到测试版。
+4. 每条线路选择平台、架构和格式。Windows 安装版用 exe，便携版用 zip。Android 的 arm64-v8a、armeabi-v7a、x86_64 分别选 arm64、arm、amd64。macOS 选 dmg。Linux 按架构列出 AppImage、deb 和 rpm，由用户选格式。
+5. 直链必须能直接下载文件，粘贴 SHA256SUMS 中相应文件的 64 位哈希，文件大小以字节为单位，可留空。同一个包的镜像使用相同哈希。网盘分享页、提取码页面和自建下载页选浏览器，在更新说明注明提取码。版本接口公开，请勿填写私密凭证。
+6. 将首选线路排在前面。测试下载和安装后将状态改为已发布。下架会停止下发该条记录，客户端仍能发现其他比当前版本高的已发布版本，无法用下架回退已安装的版本。
 
 ## 用户升级
 
-客户端默认启动检查 [最新正式版](https://api.github.com/repos/looing/miCloud/releases/latest)，也可在「我的 → 关于 → 检查更新」手动检查。Android 和 Windows 安装版支持应用内下载、校验和确认安装。Windows 便携版、Linux 和 macOS 打开发布页手动安装。macOS 和 Windows 代码签名及公证需另行配置。
+默认启动检查，也可以在「我的 → 关于 → 检查更新」手动检查。最低版本只影响低于该值的客户端。强制更新适用于所有匹配的旧版本，关闭普通提醒后仍会检查强制策略。检查失败时允许继续使用。每次发布时请确认新版本的最低版本要求。
 
-旧 FlClash 包不会自动切换到这个更新源，需要先安装一次 miCloud。修改服务地址后需推送新标签，已安装版本不会动态读取仓库变量。只需要调试时可手动运行 Client debug builds，不发布 Release。
+直链下载完成后会校验 SHA256。Android 和 Windows 安装版可在客户端确认安装，其余平台保存文件后手动安装。浏览器线路由用户自行下载和安装，客户端无法校验浏览器下载的文件。macOS 和 Windows 代码签名及公证需另行配置。旧版 GitHub 更新客户端需要先手动安装一次支持 Panel 的版本。

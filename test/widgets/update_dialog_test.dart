@@ -21,9 +21,8 @@ import '../helpers/test_app.dart';
 import '../helpers/host_scaffold.dart';
 
 class _ReleaseAdapter implements HttpClientAdapter {
-  _ReleaseAdapter({required this.sums, required this.asset});
+  _ReleaseAdapter({required this.asset});
 
-  final String sums;
   final ResponseBody Function() asset;
 
   @override
@@ -32,9 +31,6 @@ class _ReleaseAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    if (options.uri.path.endsWith('/$releaseChecksumsName')) {
-      return ResponseBody.fromString(sums, 200);
-    }
     return asset();
   }
 
@@ -61,6 +57,20 @@ String _bodyWith(String payload) =>
     '$_bulletsOnly\n<!-- flclash:changelog:json\n$payload\n-->\n';
 
 Map<String, dynamic> release(String? body) => <String, dynamic>{
+  'lines': [
+    UpdateLine.parse(
+      {
+        'platform': 'android',
+        'arch': 'arm64',
+        'format': 'apk',
+        'name': 'Main',
+        'downloadType': 'direct',
+        'downloadUrl': 'https://example.test/package',
+        'sha256': sha256.convert(utf8.encode('package')).toString(),
+      },
+      (platform: 'android', arch: 'arm64', format: 'apk'),
+    ),
+  ],
   'tag_name': 'v0.8.96',
   'body': body,
 };
@@ -104,6 +114,38 @@ void main() {
       version: _runningVersion,
       buildNumber: '1',
     );
+  });
+
+  testWidgets('selects a browser backup without starting a download', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+    final data = release('New build');
+    (data['lines'] as List<UpdateLine>).add(
+      UpdateLine.parse(
+        {
+          'platform': 'android',
+          'arch': 'arm64',
+          'format': 'apk',
+          'name': 'Backup',
+          'downloadType': 'browser',
+          'downloadUrl': 'https://example.test/share',
+        },
+        (platform: 'android', arch: 'arm64', format: 'apk'),
+      ),
+    );
+    final shown = container
+        .read(commonActionProvider.notifier)
+        .checkUpdateResultHandle(data: data, isUser: true);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('✓  Main'), findsOneWidget);
+    await tester.tap(find.textContaining('Backup'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('✓  Backup'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await shown;
+    expect(container.read(updateDownloadStateProvider), isNull);
   });
 
   testWidgets('renders the grouped notes carried by the release', (
@@ -176,7 +218,6 @@ void main() {
   group('a build that updates itself', () {
     const asset = 'miCloud-0.8.96-android-arm64-v8a.apk';
     final package = utf8.encode('package');
-    final digest = sha256.convert(package).toString();
     late Directory home;
     late String? Function() suffix;
     late HttpClientAdapter adapter;
@@ -222,7 +263,6 @@ void main() {
 
     testWidgets('reports a file that fails its check', (tester) async {
       request.releaseDio.httpClientAdapter = _ReleaseAdapter(
-        sums: '$digest  ./$asset\n',
         asset: () => ResponseBody.fromBytes(utf8.encode('tampered'), 200),
       );
 
@@ -248,7 +288,6 @@ void main() {
       tester,
     ) async {
       request.releaseDio.httpClientAdapter = _ReleaseAdapter(
-        sums: '$digest  ./$asset\n',
         asset: () => ResponseBody.fromBytes(package, 200),
       );
 
@@ -277,7 +316,6 @@ void main() {
       final body = StreamController<Uint8List>();
       addTearDown(body.close);
       request.releaseDio.httpClientAdapter = _ReleaseAdapter(
-        sums: '$digest  ./$asset\n',
         asset: () => ResponseBody(body.stream, 200),
       );
 

@@ -83,11 +83,13 @@ class CommonAction extends _$CommonAction {
     }
   }
 
-  Future<bool> autoCheckUpdate() async {
-    if (!ref.read(appSettingProvider).autoCheckUpdate) return false;
+  Future<bool> autoCheckUpdate({
+    Future<Map<String, dynamic>?> Function()? check,
+  }) async {
+    final notify = ref.read(appSettingProvider).autoCheckUpdate;
     final Map<String, dynamic>? res;
     try {
-      res = await request.checkForUpdate();
+      res = await (check ?? request.checkForUpdate)();
     } catch (error) {
       commonPrint.log(
         'checkForUpdate failed: ${compactError(error)}',
@@ -95,11 +97,18 @@ class CommonAction extends _$CommonAction {
       );
       return false;
     }
+    if (!notify && res?['forceUpdate'] != true) return false;
     await checkUpdateResultHandle(data: res);
     return res != null;
   }
 
   TextSpan _releaseSpan(BuildContext context, String tagName, String? body) {
+    if (body != null && !body.contains('<!-- flclash:changelog:')) {
+      return TextSpan(
+        text: '$tagName\n\n$body',
+        style: AppTextStyle.body.of(context),
+      );
+    }
     final version = parseReleaseChangelog(body);
     return TextSpan(
       text: '$tagName \n',
@@ -143,66 +152,172 @@ class CommonAction extends _$CommonAction {
     ];
   }
 
+  bool _showingUpdate = false;
+  Map<String, dynamic>? _pendingRelease;
+
   Future<void> checkUpdateResultHandle({
     Map<String, dynamic>? data,
     bool isUser = false,
   }) async {
-    if (data != null) {
-      final context = globalState.navigatorKey.currentContext!;
-      final tag = data['tag_name'] as String;
-      final suffix = selfUpdateSuffix;
-      final res = await dialogs.showMessage(
-        title: currentAppLocalizations.discoverNewVersion,
-        message: _releaseSpan(context, tag, data['body'] as String?),
-        confirmText: suffix == null
-            ? currentAppLocalizations.goDownload
-            : currentAppLocalizations.update,
-        cancelText: isUser ? null : currentAppLocalizations.noLongerRemind,
-      );
-      if (res == true) {
-        if (suffix == null) {
-          _openReleasePage();
-        } else {
-          unawaited(_downloadUpdate(tag, releaseAssetName(tag, suffix)));
-        }
-      } else if (!isUser && res == false) {
-        ref
-            .read(appSettingProvider.notifier)
-            .update((state) => state.copyWith(autoCheckUpdate: false));
-      }
-    } else if (isUser) {
-      unawaited(
-        dialogs.showAlert(
+    if (data == null) {
+      if (isUser) {
+        await dialogs.showAlert(
           title: currentAppLocalizations.checkUpdate,
           message: TextSpan(text: currentAppLocalizations.checkUpdateError),
-        ),
-      );
-    }
-  }
-
-  void _openReleasePage() {
-    unawaited(
-      launchUrl(Uri.parse('https://github.com/$repository/releases/latest')),
-    );
-  }
-
-  /// Downloads the latest release for this build even when it is not newer.
-  Future<void> testUpdateDownload() async {
-    final suffix = selfUpdateSuffix;
-    if (suffix == null || ref.read(updateDownloadStateProvider) != null) {
+        );
+      }
       return;
     }
+    if (_showingUpdate || ref.read(updateDownloadStateProvider) != null) return;
+    final lines = data['lines'] as List<UpdateLine>;
+    if (lines.isEmpty) return;
+    final tag = data['tag_name'] as String;
+    final requiredUpdate = data['forceUpdate'] == true;
+    final l = currentAppLocalizations;
+    var index = 0;
+    _showingUpdate = true;
+    _pendingRelease = data;
+    try {
+      var working = false;
+      for (;;) {
+        final accepted = await dialogs.showCommonDialog<bool>(
+          dismissible: !requiredUpdate,
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              final line = lines[index];
+              return PopScope(
+                canPop: !requiredUpdate,
+                child: AlertDialog(
+                  title: requiredUpdate ? '需要更新才能继续' : l.discoverNewVersion,
+                  actions: [
+                    TextButton(
+                      onPressed: working
+                          ? cancelUpdateDownload
+                          : () => Navigator.of(context).pop(false),
+                      child: Text(
+                        working
+                            ? l.cancel
+                            : requiredUpdate
+                            ? l.exit
+                            : isUser
+                            ? l.cancel
+                            : l.noLongerRemind,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: working
+                          ? null
+                          : () async {
+                              if (!requiredUpdate || line.digest == null) {
+                                Navigator.of(context).pop(true);
+                                return;
+                              }
+                              setState(() => working = true);
+                              try {
+                                await _downloadUpdate(
+                                  tag,
+                                  _packageName(tag, line),
+                                  line,
+                                );
+                                if (ref.read(updateDownloadStateProvider)
+                                    is UpdateReady) {
+                                  await installUpdate();
+                                }
+                              } finally {
+                                if (context.mounted) {
+                                  setState(() => working = false);
+                                }
+                              }
+                            },
+                      child: Text(
+                        working
+                            ? '下载中…'
+                            : line.digest == null
+                            ? l.goDownload
+                            : l.update,
+                      ),
+                    ),
+                  ],
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SelectableText.rich(
+                        _releaseSpan(context, tag, data['body'] as String?),
+                      ),
+                      const SizedBox(height: 12),
+                      if (lines.length == 1)
+                        Text(
+                          "${line.name} · ${line.format} · ${line.digest == null ? '浏览器' : '直链'}",
+                        )
+                      else
+                        for (var i = 0; i < lines.length; i++)
+                          TextButton(
+                            onPressed: working
+                                ? null
+                                : () => setState(() => index = i),
+                            child: Text(
+                              "${i == index ? '✓  ' : ''}${lines[i].name} · ${lines[i].format} · ${lines[i].digest == null ? '浏览器' : '直链'}",
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+        if (accepted != true) {
+          if (requiredUpdate) {
+            await ref.read(systemActionProvider.notifier).handleExit();
+            continue;
+          }
+          if (!isUser && accepted == false) {
+            ref
+                .read(appSettingProvider.notifier)
+                .update((state) => state.copyWith(autoCheckUpdate: false));
+          }
+          return;
+        }
+        final line = lines[index];
+        if (line.digest == null) {
+          try {
+            if (!await launchUrl(
+              line.url,
+              mode: LaunchMode.externalApplication,
+            )) {
+              throw StateError('browser');
+            }
+            if (!requiredUpdate) return;
+          } catch (_) {
+            dialogs.showBanner('无法打开浏览器，请切换线路');
+            index = (index + 1) % lines.length;
+          }
+          continue;
+        }
+        unawaited(_downloadUpdate(tag, _packageName(tag, line), line));
+        return;
+      }
+    } finally {
+      _showingUpdate = false;
+    }
+  }
+
+  String _packageName(String tag, UpdateLine line) =>
+      releaseAssetName(tag, selfUpdateSuffix ?? 'package.${line.format}');
+
+  Future<void> testUpdateDownload() async {
     final release = await globalState.loadingRun(
-      request.latestRelease,
+      () async => (value: await request.latestRelease()),
       title: currentAppLocalizations.updateDownloadTest,
       tag: LoadingTag.checkUpdate,
     );
-    if (release == null) return;
-    final tag = release['tag_name'] as String;
-    await _downloadUpdate(tag, releaseAssetName(tag, suffix));
+    if (release != null) {
+      await checkUpdateResultHandle(data: release.value, isUser: true);
+    }
   }
 
-  Future<void> _downloadUpdate(String tag, String name) async {
+  Future<void> _downloadUpdate(String tag, String name, UpdateLine line) async {
     final download = ref.read(updateDownloadStateProvider.notifier);
     if (download.value != null) return;
     final cancelToken = CancelToken();
@@ -215,7 +330,7 @@ class CommonAction extends _$CommonAction {
       await Directory(directory).create(recursive: true);
       var shown = 0;
       final path = await request.downloadVerifiedRelease(
-        tag: tag,
+        line: line,
         name: name,
         directory: directory,
         cancelToken: cancelToken,
@@ -231,7 +346,20 @@ class CommonAction extends _$CommonAction {
           );
         },
       );
-      download.value = UpdateReady(tag, path);
+      if (selfUpdateSuffix == null) {
+        final saved = await picker.saveFile(
+          name,
+          await File(path).readAsBytes(),
+        );
+        download.value = null;
+        await clearUpdateDownloads();
+        if (saved != null) {
+          dialogs.showBanner('已保存 $name', level: BannerLevel.success);
+        }
+        return;
+      }
+      download.value = UpdateReady(tag, path, digest: line.digest);
+      if (_pendingRelease?['forceUpdate'] == true) return;
       dialogs.showBanner(
         currentAppLocalizations.updateReadyTip,
         level: BannerLevel.success,
@@ -270,6 +398,13 @@ class CommonAction extends _$CommonAction {
   Future<void> installUpdate() async {
     final download = ref.read(updateDownloadStateProvider);
     if (download is! UpdateReady) return;
+    if (download.digest != null &&
+        (!await File(download.path).exists() ||
+            await fileSha256(download.path) != download.digest)) {
+      await discardUpdate();
+      await _showUpdateFailure(currentAppLocalizations.updateInstallFailed);
+      return;
+    }
     if (system.isAndroid) {
       ref.read(updateDownloadStateProvider.notifier).value = null;
       final status = await app?.installPackage(download.path);
@@ -283,6 +418,7 @@ class CommonAction extends _$CommonAction {
     if (started == true) {
       await ref.read(systemActionProvider.notifier).handleExit();
     } else if (started == false) {
+      await discardUpdate();
       await _showUpdateFailure(currentAppLocalizations.updateInstallFailed);
     }
   }
@@ -293,8 +429,9 @@ class CommonAction extends _$CommonAction {
       message: TextSpan(text: message),
       confirmText: currentAppLocalizations.goDownload,
     );
-    if (res == true) {
-      _openReleasePage();
+    if (res == true && !_showingUpdate && _pendingRelease != null) {
+      await discardUpdate();
+      await checkUpdateResultHandle(data: _pendingRelease, isUser: true);
     }
   }
 }

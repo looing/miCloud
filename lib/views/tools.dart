@@ -107,14 +107,20 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
-  Widget _getPlanSection(
-    PanelUserInfo? info,
-    Profile? profile,
-    List<PanelBought> unusedPlans,
-  ) {
+  Widget _getPlanSection(AccountState account, Profile? profile) {
+    final info = account.userInfo;
+    final unusedPlans = account.unusedPlans;
+    final days = account.planLeftDay;
+    final remaining = account.trafficLeftGb;
     final expire = info?.gradeExpire;
     final fallback = profile?.subscriptionInfo;
-    final leftTime = expire != null
+    final leftTime = days != null
+        ? (days < 0
+              ? '长期有效'
+              : days == 0
+              ? '今天到期'
+              : '$days 天')
+        : expire != null
         ? _expireLabel(expire)
         : fallback != null && fallback.expire > 0
         ? _expireLabel(
@@ -123,7 +129,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         : '--';
     // panel 的 leftTrafficGb 已带单位（如 "198.94 GB"），直接展示。
     final rawTraffic = info?.leftTrafficGb ?? '';
-    final leftTraffic = rawTraffic.isNotEmpty
+    final leftTraffic = remaining != null
+        ? '${remaining.toStringAsFixed(2)} GB'
+        : rawTraffic.isNotEmpty
         ? rawTraffic
         : fallback != null && fallback.total > 0
         ? _gbLabel(fallback.total - fallback.upload - fallback.download)
@@ -185,9 +193,9 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     final tunEnabled = ref.watch(
       patchClashConfigProvider.select((state) => state.tun.enable),
     );
-    final items = [
+    final overview = [
       _getAccountSection(account),
-      _getPlanSection(account.userInfo, profile, account.unusedPlans),
+      _getPlanSection(account, profile),
       _getWalletSection(account.userInfo),
       generateSection(
         items: [
@@ -211,6 +219,8 @@ class _ToolViewState extends ConsumerState<ToolsView> {
           ),
         ],
       ),
+    ];
+    final settings = [
       _getSettingList(tunEnabled: tunEnabled),
       _getAboutSection(),
       generateSection(
@@ -225,23 +235,37 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     ];
     return Scaffold(
       title: '我的',
-      body: Stack(
-        children: [
-          const Positioned.fill(child: GlobeBackdrop()),
-          Builder(
-            builder: (context) => PrismListView(
-              key: toolsStoreKey,
-              itemCount: items.length,
-              itemBuilder: (_, index) => items[index],
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                top: context.sectionsTopPadding,
-                bottom: 20 + context.bottomInset,
-              ),
+      body: LayoutBuilder(
+        builder: (context, bounds) {
+          final wide = bounds.maxWidth >= 760;
+          final items = wide
+              ? <Widget>[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 20,
+                    children: [
+                      Expanded(child: Column(children: overview)),
+                      Expanded(child: Column(children: settings)),
+                    ],
+                  ),
+                ]
+              : [...overview, ...settings];
+          final inset = ((bounds.maxWidth - 1000) / 2).clamp(
+            16.0,
+            double.infinity,
+          );
+          return PrismListView(
+            key: toolsStoreKey,
+            itemCount: items.length,
+            itemBuilder: (_, i) => items[i],
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              context.sectionsTopPadding,
+              inset,
+              20 + context.bottomInset,
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
@@ -265,7 +289,6 @@ class _UnusedPlansView extends StatelessWidget {
       title: '未使用套餐',
       body: Stack(
         children: [
-          const Positioned.fill(child: GlobeBackdrop()),
           if (plans.isEmpty)
             Center(
               child: Text(
