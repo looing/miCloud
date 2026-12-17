@@ -15,8 +15,11 @@ jobs:
   targets:
     runs-on: ubuntu-latest
     outputs:
+      build_id: ${{ steps.stamp.outputs.build_id }}
       matrix: ${{ steps.select.outputs.matrix }}
     steps:
+      - id: stamp
+        run: echo "build_id=$(TZ=Asia/Shanghai date +%Y%m%d)-$(printf '%02d' "$GITHUB_RUN_NUMBER")" >> "$GITHUB_OUTPUT"
       - id: select
         shell: python
         env:
@@ -79,7 +82,7 @@ jobs:
           MICLOUD_BASE_URL: ${{ vars.MICLOUD_BASE_URL }}
           PANEL_WEB_URL: ${{ vars.PANEL_WEB_URL }}
         run: |
-          flutter build ${{ matrix.platform }} --debug --no-pub --dart-define=UPDATE_CHANNEL=beta \
+          flutter build ${{ matrix.platform }} --debug --no-pub --dart-define=UPDATE_CHANNEL=beta --dart-define=MICLOUD_BUILD_ID=${{ needs.targets.outputs.build_id }} \
             --dart-define="PANEL_BASE_URL=$PANEL_BASE_URL" \
             --dart-define="MICLOUD_BASE_URL=$MICLOUD_BASE_URL" \
             --dart-define="PANEL_WEB_URL=$PANEL_WEB_URL"

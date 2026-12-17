@@ -62,6 +62,16 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
         expect(tester.takeException(), isNull);
+        if (view is LoginPage) {
+          expect(find.text('通行密钥登录'), findsOneWidget);
+          await tester.tap(find.text('验证码登录'));
+          await tester.pumpAndSettle();
+          expect(find.text('验证码'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.text('密码登录'));
+          await tester.pumpAndSettle();
+          expect(find.text('验证码登录'), findsOneWidget);
+        }
         if (view is StoreView) expect(find.text('Test plan'), findsOneWidget);
       }
       expect(find.text('Example plan with a long name'), findsOneWidget);

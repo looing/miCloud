@@ -41,6 +41,16 @@ foreach ($key in 'PANEL_BASE_URL','MICLOUD_BASE_URL','PANEL_WEB_URL') {
 Write-Host "miCloud $version ($Target, $($cfg.channel))"
 $lock = [IO.File]::Open("$local\build.lock",'OpenOrCreate','ReadWrite','None')
 try {
+    $date = Get-Date -Format yyyyMMdd
+    $counter = Join-Path $local 'build-sequence.txt'
+    $seq = 1
+    if ((Test-Path $counter) -and ((Get-Content $counter -Raw).Trim() -match "^$date-(\d+)$")) {
+        $seq += [int]$Matches[1]
+    }
+    $buildId = '{0}-{1:D2}' -f $date, $seq
+    Set-Content -Path $counter -Value $buildId -Encoding Ascii
+    $defines += "MICLOUD_BUILD_ID=$buildId"
+    Write-Host "Build $buildId"
     if ($Target -eq 'linux') {
         $paths = @('assets','lib','linux','plugins','services/helper','core','pubspec.yaml','pubspec.lock','build_config.yaml','arb','analysis_options.yaml','lint_options.yaml')
         $files = @(git -c core.quotepath=false ls-files --recurse-submodules -- @paths)

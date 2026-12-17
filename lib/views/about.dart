@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/client_version.dart';
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
@@ -190,7 +191,7 @@ class _AboutHero extends StatelessWidget {
             alignment: WrapAlignment.center,
             children: [
               _Pill(
-                label: 'v${globalState.packageInfo.version}',
+                label: clientVersion(globalState.packageInfo.version),
                 color: colorScheme.primary,
                 foregroundColor: colorScheme.onPrimary,
               ),

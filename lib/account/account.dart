@@ -160,14 +160,43 @@ class AccountController extends Notifier<AccountState> {
     }
   }
 
-  Future<void> login(String baseUrl, String email, String password) async {
-    // 登录开启新会话，使上一会话在途的同步全部作废。
-    _session++;
+  Future<void> login(String baseUrl, String email, String password) =>
+      _signIn(baseUrl, email, (url) => PanelApi.login(url, email, password));
+
+  Future<void> loginWithCode(String baseUrl, String email, String code) =>
+      _signIn(baseUrl, email, (url) => PanelApi.codeLogin(url, email, code));
+
+  Future<void> loginWithPasskey(
+    String baseUrl,
+    String assertionId,
+    String domain,
+    String credential,
+  ) => _signIn(
+    baseUrl,
+    null,
+    (url) => PanelApi.passkeyLogin(url, assertionId, domain, credential),
+  );
+
+  Future<void> _signIn(
+    String baseUrl,
+    String? identity,
+    Future<LoginTokens> Function(String) authenticate,
+  ) async {
+    final session = ++_session;
     final normalized = PanelApi.normalizeBaseUrl(baseUrl);
     if (defaultMicloudBaseUrl.isEmpty) {
       throw MessageException(currentAppLocalizations.accountEndpoint);
     }
-    final tokens = await PanelApi.login(normalized, email, password);
+    final tokens = await authenticate(normalized);
+    final email =
+        identity ??
+        (await PanelApi.userInfo(
+          normalized,
+          tokens.accessToken,
+          tokens.refreshToken,
+        )).info.email.trim();
+    if (email.isEmpty) throw const MessageException('未能读取登录账号');
+    if (!ref.mounted || session != _session) return;
     final prefs = await SharedPreferences.getInstance();
     await _tokens.save(prefs, normalized, email, (
       access: tokens.accessToken,

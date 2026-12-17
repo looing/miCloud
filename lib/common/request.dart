@@ -118,12 +118,7 @@ class Request {
     String current = '0.0.0',
     UpdateTarget? target,
   }) async {
-    final device =
-        target ??
-        updateTarget(
-          Abi.current(),
-          installed: system.isWindows && isInstalledWindowsBuild,
-        );
+    final device = target ?? updateTarget(Abi.current());
     final response = await releaseDio.get<Map<String, dynamic>>(
       '$defaultPanelBaseUrl/client/version/check',
       queryParameters: {

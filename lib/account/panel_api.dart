@@ -226,6 +226,8 @@ final class PanelAuthExpiredException implements Exception {
   String toString() => '登录已过期，请重新登录';
 }
 
+typedef LoginTokens = ({String accessToken, String refreshToken});
+
 /// panel 后端接口。响应统一为 JsonRsp{code, msg, data}，HTTP 多为 200，
 /// 成败看业务码；鉴权头直接放 accessToken，没有 Bearer 前缀。
 class PanelApi {
@@ -252,20 +254,70 @@ class PanelApi {
     return url;
   }
 
-  static Future<({String accessToken, String refreshToken})> login(
+  static Future<LoginTokens> login(
     String baseUrl,
     String email,
     String password,
+  ) => _authenticate(baseUrl, 'sys', {'email': email, 'password': password});
+
+  static Future<void> sendLoginCode(String baseUrl, String email) async {
+    await _requestData(
+      'GET',
+      '$baseUrl/auth/codeLogin',
+      query: {'email': email},
+    );
+  }
+
+  static Future<LoginTokens> codeLogin(
+    String baseUrl,
+    String email,
+    String code,
+  ) => _authenticate(baseUrl, 'code', {'email': email, 'code': code});
+
+  static Future<String> startPasskey(
+    String baseUrl,
+    String assertionId,
+    String domain,
+  ) async {
+    final options = await _requestData(
+      'GET',
+      '$baseUrl/auth/passkey/startAssertion',
+      query: {'assertionId': assertionId, 'domain': domain},
+    );
+    if (options is! String) throw const MessageException('通行密钥请求无效');
+    return options;
+  }
+
+  static Future<LoginTokens> passkeyLogin(
+    String baseUrl,
+    String assertionId,
+    String domain,
+    String credential,
+  ) => _authenticate(baseUrl, 'passkey', {
+    'assertionId': assertionId,
+    'domain': domain,
+    'publicKeyCredential': credential,
+  });
+
+  static Future<LoginTokens> _authenticate(
+    String baseUrl,
+    String method,
+    Map<String, String> body,
   ) async {
     final data = await _request(
       'POST',
-      '$baseUrl/auth/login/sys',
-      body: {'email': email, 'password': password},
+      '$baseUrl/auth/login/$method',
+      body: body,
     );
-    return (
-      accessToken: data['accessToken'] as String,
-      refreshToken: data['refreshToken'] as String,
-    );
+    final access = data['accessToken'];
+    final refresh = data['refreshToken'];
+    if (access is! String ||
+        refresh is! String ||
+        access.isEmpty ||
+        refresh.isEmpty) {
+      throw const MessageException('登录未完成，请检查账号验证状态');
+    }
+    return (accessToken: access, refreshToken: refresh);
   }
 
   static Future<String> refresh(String baseUrl, String refreshToken) async {
@@ -340,10 +392,16 @@ class PanelApi {
   }
 
   static ({double left, double total}) _traffic(Map<String, dynamic> data) {
-    return (
-      left: (data['leftTrafficGB'] as num?)?.toDouble() ?? 0,
-      total: (data['totalTrafficGB'] as num?)?.toDouble() ?? 0,
-    );
+    // Panel 的历史字段以 GB 结尾，但 /user/trafficInfo 返回原始字节。
+    double gb(String key) {
+      final bytes = num.tryParse(data[key].toString());
+      if (bytes == null || !bytes.isFinite) {
+        throw const FormatException('Invalid traffic');
+      }
+      return max(0, bytes) / (1024 * 1024 * 1024);
+    }
+
+    return (left: gb('leftTrafficGB'), total: gb('totalTrafficGB'));
   }
 
   /// 当前套餐剩余天数（-1 表示长期有效）。

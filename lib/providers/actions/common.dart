@@ -179,6 +179,8 @@ class CommonAction extends _$CommonAction {
     _pendingRelease = data;
     try {
       var working = false;
+      var exiting = false;
+      var verified = false;
       for (;;) {
         final accepted = await dialogs.showCommonDialog<bool>(
           dismissible: !requiredUpdate,
@@ -191,13 +193,15 @@ class CommonAction extends _$CommonAction {
                   title: requiredUpdate ? '需要更新才能继续' : l.discoverNewVersion,
                   actions: [
                     TextButton(
-                      onPressed: working
-                          ? cancelUpdateDownload
-                          : () => Navigator.of(context).pop(false),
+                      onPressed: () {
+                        if (working) {
+                          exiting = true;
+                          cancelUpdateDownload();
+                        }
+                        Navigator.of(context).pop(false);
+                      },
                       child: Text(
-                        working
-                            ? l.cancel
-                            : requiredUpdate
+                        requiredUpdate
                             ? l.exit
                             : isUser
                             ? l.cancel
@@ -205,7 +209,7 @@ class CommonAction extends _$CommonAction {
                       ),
                     ),
                     TextButton(
-                      onPressed: working
+                      onPressed: working || verified
                           ? null
                           : () async {
                               if (!requiredUpdate || line.digest == null) {
@@ -218,7 +222,9 @@ class CommonAction extends _$CommonAction {
                                   tag,
                                   _packageName(tag, line),
                                   line,
+                                  onVerified: () => verified = true,
                                 );
+                                if (exiting || !context.mounted) return;
                                 if (ref.read(updateDownloadStateProvider)
                                     is UpdateReady) {
                                   await installUpdate();
@@ -229,13 +235,37 @@ class CommonAction extends _$CommonAction {
                                 }
                               }
                             },
-                      child: Text(
-                        working
-                            ? '下载中…'
-                            : line.digest == null
-                            ? l.goDownload
-                            : l.update,
-                      ),
+                      child: working
+                          ? Consumer(
+                              builder: (context, ref, _) {
+                                final state = ref.watch(
+                                  updateDownloadStateProvider,
+                                );
+                                if (state is! UpdateDownloading) {
+                                  return const Text('正在处理…');
+                                }
+                                if (state.total <= 0) {
+                                  return Text(
+                                    '下载中 · ${state.received.traffic.show}',
+                                  );
+                                }
+                                if (state.received >= state.total) {
+                                  return const Text('正在校验…');
+                                }
+                                return Text(
+                                  '下载中 ${state.received * 100 ~/ state.total}%',
+                                );
+                              },
+                            )
+                          : Text(
+                              verified
+                                  ? '已验证'
+                                  : line.digest == null
+                                  ? l.goDownload
+                                  : requiredUpdate
+                                  ? '立即更新'
+                                  : l.update,
+                            ),
                     ),
                   ],
                   child: Column(
@@ -246,6 +276,7 @@ class CommonAction extends _$CommonAction {
                         _releaseSpan(context, tag, data['body'] as String?),
                       ),
                       const SizedBox(height: 12),
+                      if (verified) const Text('安装包校验成功，测试模式不会执行安装。'),
                       if (lines.length == 1)
                         Text(
                           "${line.name} · ${line.format} · ${line.digest == null ? '浏览器' : '直链'}",
@@ -255,7 +286,10 @@ class CommonAction extends _$CommonAction {
                           TextButton(
                             onPressed: working
                                 ? null
-                                : () => setState(() => index = i),
+                                : () => setState(() {
+                                    if (index != i) verified = false;
+                                    index = i;
+                                  }),
                             child: Text(
                               "${i == index ? '✓  ' : ''}${lines[i].name} · ${lines[i].format} · ${lines[i].digest == null ? '浏览器' : '直链'}",
                             ),
@@ -317,13 +351,20 @@ class CommonAction extends _$CommonAction {
     }
   }
 
-  Future<void> _downloadUpdate(String tag, String name, UpdateLine line) async {
+  Future<void> _downloadUpdate(
+    String tag,
+    String name,
+    UpdateLine line, {
+    VoidCallback? onVerified,
+  }) async {
     final download = ref.read(updateDownloadStateProvider.notifier);
     if (download.value != null) return;
     final cancelToken = CancelToken();
     _updateCancelToken = cancelToken;
     download.value = UpdateDownloading(tag);
-    dialogs.showBanner(currentAppLocalizations.updateDownloadStarted);
+    if (onVerified == null) {
+      dialogs.showBanner(currentAppLocalizations.updateDownloadStarted);
+    }
     try {
       final directory = await appPath.updateDirPath;
       await clearUpdateDownloads();
@@ -346,6 +387,21 @@ class CommonAction extends _$CommonAction {
           );
         },
       );
+      if (cancelToken.isCancelled) {
+        download.value = null;
+        await clearUpdateDownloads();
+        return;
+      }
+      if (selfUpdateSuffix == null && line.format == 'exe') {
+        await clearUpdateDownloads();
+        download.value = null;
+        if (onVerified != null) {
+          onVerified();
+        } else {
+          dialogs.showBanner('安装包校验成功，测试模式不会执行安装。', level: BannerLevel.success);
+        }
+        return;
+      }
       if (selfUpdateSuffix == null) {
         final saved = await picker.saveFile(
           name,
@@ -397,7 +453,10 @@ class CommonAction extends _$CommonAction {
 
   Future<void> installUpdate() async {
     final download = ref.read(updateDownloadStateProvider);
-    if (download is! UpdateReady) return;
+    if (download is! UpdateReady ||
+        (system.isWindows && selfUpdateSuffix == null)) {
+      return;
+    }
     if (download.digest != null &&
         (!await File(download.path).exists() ||
             await fileSha256(download.path) != download.digest)) {

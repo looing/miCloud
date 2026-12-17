@@ -261,6 +261,67 @@ void main() {
       return container;
     }
 
+    testWidgets(
+      'forced Windows update stays open and verifies without installing in test mode',
+      (tester) async {
+        resolveSelfUpdateSuffix = () => null;
+        final body = StreamController<Uint8List>();
+        request.releaseDio.httpClientAdapter = _ReleaseAdapter(
+          asset: () => ResponseBody(
+            body.stream,
+            200,
+            headers: {
+              Headers.contentLengthHeader: ['7'],
+            },
+          ),
+        );
+        final container = await pumpApp(tester);
+        final data = release('New build')
+          ..['forceUpdate'] = true
+          ..['lines'] = [
+            UpdateLine.parse(
+              {
+                'platform': 'windows',
+                'arch': 'amd64',
+                'format': 'exe',
+                'name': 'Main',
+                'downloadType': 'direct',
+                'downloadUrl': 'https://example.test/app.exe',
+                'sha256': sha256.convert(utf8.encode('package')).toString(),
+              },
+              (platform: 'windows', arch: 'amd64', format: 'exe'),
+            ),
+          ];
+        unawaited(
+          container
+              .read(commonActionProvider.notifier)
+              .autoCheckUpdate(check: () async => data),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Cancel'), findsNothing);
+        expect(find.text('Exit'), findsOneWidget);
+        expect(find.text('下载并另存为'), findsNothing);
+        await tester.tapAt(const Offset(2, 2));
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(find.text('需要更新才能继续'), findsOneWidget);
+        await tester.tap(find.text('立即更新'));
+        await tester.pump();
+        await settleUntil(tester, () => body.hasListener);
+        body.add(Uint8List.fromList(package.take(3).toList()));
+        await settleUntil(tester, () => shows('下载中 42%'));
+        expect(shows('下载中 42%'), isTrue);
+        expect(shows('Cancel'), isFalse);
+        body.add(Uint8List.fromList(package.skip(3).toList()));
+        unawaited(body.close());
+        await settleUntil(tester, () => shows('已验证'));
+        expect(shows('安装包校验成功，测试模式不会执行安装。'), isTrue);
+        expect(container.read(updateDownloadStateProvider), isNull);
+        expect(container.read(appSettingProvider).autoCheckUpdate, isTrue);
+        expect(shows('Exit'), isTrue);
+      },
+    );
+
     testWidgets('reports a file that fails its check', (tester) async {
       request.releaseDio.httpClientAdapter = _ReleaseAdapter(
         asset: () => ResponseBody.fromBytes(utf8.encode('tampered'), 200),

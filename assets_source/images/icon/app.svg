@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><linearGradient id="sky" x2="90%" y2="100%"><stop stop-color="#19c4fa"/><stop offset="1" stop-color="#4854ff"/></linearGradient></defs>
+<rect width="240" height="240" rx="54" fill="url(#sky)"/>
+<path fill="#ffffff" fill-rule="evenodd" d="M51 180C31 180 18 164 18 145C18 127 31 112 49 109C50 81 72 60 100 60C118 60 134 69 143 85C163 78 185 90 186 110C206 111 222 126 222 146C222 165 207 180 188 180Z M72 138C99 165 141 165 168 138C174 132 166 124 160 130C137 152 103 152 80 130C74 124 66 132 72 138Z"/></svg>

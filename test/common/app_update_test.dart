@@ -57,12 +57,37 @@ void main() {
     );
   });
 
-  test('targets installed and portable packages separately', () {
-    expect(updateTarget(Abi.windowsX64, installed: true).format, 'exe');
-    expect(updateTarget(Abi.windowsX64, installed: false).format, 'zip');
-    expect(updateTarget(Abi.macosArm64, installed: false).format, 'dmg');
-    expect(updateTarget(Abi.linuxX64, installed: false).format, 'any');
-    expect(updateTarget(Abi.androidArm, installed: false).arch, 'arm');
+  test('only normal installed Windows releases can launch the installer', () {
+    for (final release in [true, false]) {
+      for (final safeMode in [true, false]) {
+        for (final installed in [true, false]) {
+          expect(
+            canInstallWindowsUpdate(
+              release: release,
+              safeMode: safeMode,
+              installed: installed,
+            ),
+            release && !safeMode && installed,
+          );
+        }
+      }
+    }
+  });
+
+  test('all Windows builds query EXE releases', () {
+    expect(updateTarget(Abi.windowsX64), (
+      platform: 'windows',
+      arch: 'amd64',
+      format: 'exe',
+    ));
+    expect(updateTarget(Abi.windowsArm64), (
+      platform: 'windows',
+      arch: 'arm64',
+      format: 'exe',
+    ));
+    expect(updateTarget(Abi.macosArm64).format, 'dmg');
+    expect(updateTarget(Abi.linuxX64).format, 'any');
+    expect(updateTarget(Abi.androidArm).arch, 'arm');
   });
 
   test('fileSha256 hashes the file on disk', () async {

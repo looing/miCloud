@@ -145,7 +145,7 @@ void main() {
       expect(restored.closeConnections, true);
       expect(restored.tabAnimation, TabAnimation.fade);
       expect(restored.autoCheckUpdate, true);
-      expect(restored.sidebarExpanded, true);
+      expect(restored.sidebarExpanded, false);
       expect(restored.minimizeOnExit, true);
       expect(restored.restoreStrategy, RestoreStrategy.compatible);
       expect(restored.userAgents, defaultUserAgents);
@@ -337,7 +337,7 @@ void main() {
         }).sidebarExpanded,
         true,
       );
-      expect(AppSettingProps.fromJson({}).sidebarExpanded, true);
+      expect(AppSettingProps.fromJson({}).sidebarExpanded, false);
     });
 
     test('safeFromJson returns default on null', () {

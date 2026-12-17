@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show kReleaseMode, visibleForTesting;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:path/path.dart';
 
@@ -17,7 +17,7 @@ const updateChannel = String.fromEnvironment(
 
 typedef UpdateTarget = ({String platform, String arch, String format});
 
-UpdateTarget updateTarget(Abi abi, {required bool installed}) {
+UpdateTarget updateTarget(Abi abi) {
   final arch = switch (abi) {
     Abi.androidArm => 'arm',
     Abi.androidArm64 ||
@@ -29,8 +29,7 @@ UpdateTarget updateTarget(Abi abi, {required bool installed}) {
   };
   final (platform, format) = switch (abi) {
     Abi.androidArm || Abi.androidArm64 || Abi.androidX64 => ('android', 'apk'),
-    Abi.windowsX64 ||
-    Abi.windowsArm64 => ('windows', installed ? 'exe' : 'zip'),
+    Abi.windowsX64 || Abi.windowsArm64 => ('windows', 'exe'),
     Abi.linuxArm64 || Abi.linuxX64 => ('linux', 'any'),
     Abi.macosArm64 || Abi.macosX64 => ('macos', 'dmg'),
     _ => throw UnsupportedError('Unsupported platform'),
@@ -96,7 +95,13 @@ final class UpdateReady extends UpdateDownload {
 @visibleForTesting
 String? Function() resolveSelfUpdateSuffix = () => selfUpdateAssetSuffix(
   Abi.current(),
-  windowsInstalled: system.isWindows && isInstalledWindowsBuild,
+  windowsInstalled:
+      system.isWindows &&
+      canInstallWindowsUpdate(
+        release: kReleaseMode,
+        safeMode: safeModeBuild,
+        installed: isInstalledWindowsBuild,
+      ),
 );
 
 String? get selfUpdateSuffix => resolveSelfUpdateSuffix();
@@ -142,6 +147,14 @@ Future<void> clearUpdateDownloads() async {
     );
   }
 }
+
+// All Windows builds query EXE releases. Only a regular installed release
+// can run the installer and exit on behalf of an update.
+bool canInstallWindowsUpdate({
+  required bool release,
+  required bool safeMode,
+  required bool installed,
+}) => release && !safeMode && installed;
 
 // Inno Setup writes unins000.exe beside the app; the portable zip has none.
 bool get isInstalledWindowsBuild {

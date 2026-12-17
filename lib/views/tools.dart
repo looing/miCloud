@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/client_version.dart';
 import 'dart:async';
 
 import 'package:fl_clash/account/account.dart';
@@ -87,8 +88,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
 
   Widget _getAboutSection() {
     final info = globalState.packageInfo;
-    final build = info.buildNumber;
-    final version = build.isEmpty ? info.version : '${info.version}（$build）';
+    final version = clientVersion(info.version);
     return generateSection(
       title: '关于',
       items: [

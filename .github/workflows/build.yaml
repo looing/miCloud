@@ -19,7 +19,11 @@ env:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      build_id: ${{ steps.stamp.outputs.build_id }}
     steps:
+      - id: stamp
+        run: echo "build_id=$(TZ=Asia/Shanghai date +%Y%m%d)-$(printf '%02d' "$GITHUB_RUN_NUMBER")" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
       - name: Check version, service URLs and signing configuration
         env:
@@ -159,6 +163,7 @@ jobs:
 
       - name: Setup
         env:
+          MICLOUD_BUILD_ID: ${{ needs.validate.outputs.build_id }}
           PANEL_BASE_URL: ${{ vars.PANEL_BASE_URL }}
           MICLOUD_BASE_URL: ${{ vars.MICLOUD_BASE_URL }}
           PANEL_WEB_URL: ${{ vars.PANEL_WEB_URL }}

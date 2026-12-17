@@ -152,7 +152,7 @@ Map<String, String> createBuildEnvironment(
   return {
     'APP_ENV': env,
     if (env == 'pre') 'UPDATE_CHANNEL': 'beta',
-    for (final key in _serviceKeys)
+    for (final key in [..._serviceKeys, 'MICLOUD_BUILD_ID'])
       if (services[key]?.trim().isNotEmpty ?? false) key: services[key]!.trim(),
   };
 }

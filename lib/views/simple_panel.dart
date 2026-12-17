@@ -418,13 +418,23 @@ class _SimplePanelViewState extends ConsumerState<SimplePanelView> {
 
   Widget _hero(BuildContext context, bool running, bool wide, String node) {
     const white = Color(0xFFFFFFFF);
-    final accent = running ? const Color(0xFF006955) : const Color(0xFF254CB7);
+    final accent = running ? const Color(0xFF007467) : const Color(0xFF405578);
     final size = wide ? 112.0 : 86.0;
     return ClipPath(
       clipper: const ShapeBorderClipper(shape: AppShape.lg),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: running ? const Color(0xFF096761) : const Color(0xFF203E89),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: running
+                ? const [
+                    Color(0xFF115BC5),
+                    Color(0xFF007B9B),
+                    Color(0xFF009989),
+                  ]
+                : const [Color(0xFF324363), Color(0xFF263657)],
+          ),
         ),
         child: CustomPaint(
           painter: const _FlowPainter(),
