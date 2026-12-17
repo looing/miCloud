@@ -173,6 +173,11 @@ jobs:
           KEY_ALIAS: ${{ matrix.platform == 'android' && secrets.KEY_ALIAS || '' }}
         run: dart setup.dart ${{ matrix.platform }} --env stable ${{ matrix.args }}
 
+      - name: Verify macOS DMG signature and startup
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: bash tool/verify-macos-dmg.sh "${{ matrix.arch }}" dist/miCloud-*-${{ matrix.asset }}
+
       - name: Upload
         uses: actions/upload-artifact@v4
         with:

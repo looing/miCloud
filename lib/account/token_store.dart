@@ -13,6 +13,8 @@ class TokenStore {
 
   TokenStore([
     this._storage = const FlutterSecureStorage(
+      // Ad-hoc builds use the login keychain without a provisioned access group.
+      mOptions: MacOsOptions(usesDataProtectionKeychain: false),
       wOptions: WindowsOptions(useBackwardCompatibility: false),
     ),
   ]);

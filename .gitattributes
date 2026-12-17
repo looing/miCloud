@@ -3,3 +3,4 @@ lib/**/generated/** -whitespace
 # Unified diff context lines retain their leading space.
 tool/*.patch text eol=lf -whitespace
 tool/build-linux-dev.sh text eol=lf
+tool/verify-macos-dmg.sh text eol=lf
