@@ -12,7 +12,7 @@
 
 ## Windows 上用 IntelliJ IDEA 一键打包
 
-在 IDEA 中打开包含 `pubspec.yaml` 的项目根目录，启用内置 Shell Script 插件。在运行配置下拉框选择 `miCloud 开发包` 开头的目标，点击运行。无需连接设备。支持 Android 手机 ARM64、Android 模拟器 x64 和 Windows x64。结果保存在 `dist/dev`，每个包都有独立的 `.sha256` 文件。Windows 需要解压整个 ZIP 后运行 miCloud.exe。
+在 IDEA 中打开包含 `pubspec.yaml` 的项目根目录，启用内置 Shell Script 插件。在运行配置下拉框选择 `miCloud 开发包` 开头的目标，点击运行。无需连接设备。支持 Android 手机 ARM64、Android 模拟器 x64、Windows x64 和 Linux x64（WSL）。结果保存在 `dist/dev`，每个包都有独立的 `.sha256` 文件。Windows 需要解压整个 ZIP 后运行 miCloud.exe。
 
 第一次运行会从 `tool/dev.example.json` 创建本机 `.micloud/dev.json`。这里的配置和工具缓存不随 Git 提交，执行 flutter clean 也会保留。修改后直接再次运行即可。
 
@@ -20,7 +20,24 @@
 - 三个服务地址留空时，模拟器使用 `10.0.2.2`，Windows 使用 localhost，手机使用 `127.0.0.1`。手机可改填可达的三个局域网或 HTTPS 地址，也可通过 USB 调试连接电脑后执行 `adb reverse tcp:8080 tcp:8080`、`adb reverse tcp:2002 tcp:2002` 和 `adb reverse tcp:9527 tcp:9527`。仅在受信的本机测试环境使用 HTTP。
 - `flutterSdk`、`androidSdk`、`javaHome` 可覆盖当前环境的 SDK 路径。路径建议用正斜杠。Android 需要 JDK 21、NDK r28c 和 libclang，脚本优先读取 `.micloud/llvm/libclang.dll`，也支持 LIBCLANG_PATH。Windows 需安装 VS C++ ATL。已配置的机器可使用 `.micloud/atl/Contents/VC/Tools/MSVC/<版本>/atlmfc` 下的本地 ATL 文件。
 - 脚本在本次进程使用国内 Flutter、Pub、Go、Rust 和 Gradle 镜像。依赖优先复用缓存。不要同时启动两个目标。
-- 命令行等价用法为 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tool/build-dev.ps1 -Target arm64`，其他可选目标为 `x64` 和 `windows`。
+- 命令行等价用法为 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tool/build-dev.ps1 -Target arm64`，其他可选目标为 `x64`、`windows` 和 `linux`。
+
+### Linux 开发包
+
+选择 `miCloud 开发包 - Linux x64 (WSL)`。运行配置使用 WSL2 的 `Ubuntu-24.04`，以该发行版的 root 用户构建，仅用于可信源码。需先初始化 Git 子模块，并在 Linux 配置 Flutter（`/opt/micloud-build/flutter`）、Go（`/opt/micloud-build/sdk-go` 或系统路径）、Rust、Clang、CMake、Ninja、rsync、GTK、AppIndicator 和 libsecret 开发库。脚本将当前源码同步到专用缓存 `/opt/micloud-build/idea`，下次会清理其中已移除的源码，请勿在该目录存放个人文件。
+
+WSL 使用 NAT 时，空白地址在打包时自动填入 Windows 网关 IP，端口依次为 8080、2002、9527。Windows 服务需要监听可达的地址，并允许来自 WSL 的访问。网关变化后请重新打包。其他 Linux 电脑请在 `.micloud/dev.json` 显式填写可达地址再打包。
+
+将 `dist/dev` 中的压缩包和同名校验文件放到 Linux 的同一目录，在具有桌面会话和已解锁密钥环的普通用户下执行以下命令，按实际版本替换文件名。
+
+```bash
+sha256sum -c miCloud-0.9.5-linux-x64-debug.tar.gz.sha256
+mkdir -p micloud-dev
+tar xzf miCloud-0.9.5-linux-x64-debug.tar.gz -C micloud-dev
+./micloud-dev/miCloud
+```
+
+压缩包包含 Core 和 Helper。TUN 还需要 `/dev/net/tun` 和有权限的 Helper。WSL 的代理和路由仅作用于 Linux 环境。
 
 ## 构建
 
@@ -35,7 +52,7 @@
 | macOS | `dart setup.dart macos --env stable` | macOS、Xcode、CocoaPods、Rust、Go、appdmg |
 | Android | `dart setup.dart android --env stable` | Android SDK、NDK r28c、JDK 21、Go、签名配置 |
 
-`.github/workflows/client-debug.yaml` 可在有完整源码和子模块的仓库手动运行。它在四个目标环境生成调试产物，不创建发布。地址从同名 GitHub Actions variables 传入，缺省使用上表的调试地址。原有正式打包流程也使用相同变量。
+`.github/workflows/client-debug.yaml` 可在有完整源码和子模块的仓库手动运行。在 [Client debug builds](https://github.com/looing/miCloud/actions/workflows/client-debug.yaml) 点击 Run workflow，选择 main 和目标平台。`all` 构建四端，`macos` 单独执行账号、订阅、首页和更新测试，检查应用包标识及结构，再启动进程观察 12 秒。成功后在 Artifacts 下载 `client-macos`。流程不创建标签或发布，仍需在真实 Mac 验收钥匙串、系统代理、Helper 授权和 TUN。地址从同名 GitHub Actions variables 传入，缺省使用上表的调试地址。原有正式打包流程也使用相同变量。
 
 ## 验收
 

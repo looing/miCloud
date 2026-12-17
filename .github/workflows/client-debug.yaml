@@ -1,18 +1,47 @@
 name: Client debug builds
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Target platform
+        type: choice
+        required: true
+        default: all
+        options: [all, macos, linux, windows, android]
 permissions:
   contents: read
 
 jobs:
+  targets:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - id: select
+        shell: python
+        env:
+          TARGET: ${{ inputs.platform }}
+        run: |
+          import json, os
+          targets = {
+              "windows": ["windows-2022", "build/windows/x64/runner/Debug"],
+              "linux": ["ubuntu-22.04", "build/linux/x64/debug/bundle"],
+              "macos": ["macos-latest", "build/macos/Build/Products/Debug"],
+              "android": ["ubuntu-latest", "build/app/outputs/flutter-apk/app-debug.apk"],
+          }
+          selected = os.environ["TARGET"]
+          rows = [{"os": runner, "platform": "apk" if key == "android" else key, "output": path}
+                  for key, (runner, path) in targets.items() if selected in ("all", key)]
+          if not rows:
+              raise SystemExit("Invalid platform")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("matrix=" + json.dumps({"include": rows}), file=output)
+
   client:
+    needs: targets
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - { os: windows-2022, platform: windows, output: build/windows/x64/runner/Debug }
-          - { os: ubuntu-22.04, platform: linux, output: build/linux/x64/debug/bundle }
-          - { os: macos-latest, platform: macos, output: build/macos/Build/Products/Debug }
-          - { os: ubuntu-latest, platform: apk, output: build/app/outputs/flutter-apk/app-debug.apk }
+      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +68,10 @@ jobs:
       - if: matrix.platform == 'linux'
         run: sudo apt-get update && sudo apt-get install -y ninja-build libgtk-3-dev libayatana-appindicator3-dev libsecret-1-dev
       - run: flutter pub get
+      - name: Test macOS account, subscription, layout and update flows
+        if: matrix.platform == 'macos'
+        run: |
+          flutter test --no-pub test/account test/common/request_test.dart test/common/app_update_test.dart test/widgets/update_dialog_test.dart test/pages/home_test.dart
       - name: Build local-test client
         shell: bash
         env:
@@ -50,6 +83,23 @@ jobs:
             --dart-define="PANEL_BASE_URL=$PANEL_BASE_URL" \
             --dart-define="MICLOUD_BASE_URL=$MICLOUD_BASE_URL" \
             --dart-define="PANEL_WEB_URL=$PANEL_WEB_URL"
+      - name: Validate macOS app bundle and startup
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          app="${{ matrix.output }}/miCloud.app/Contents"
+          plutil -lint "$app/Info.plist"
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = io.github.looing.micloud
+          test -x "$app/MacOS/miCloud"
+          test -d "$app/Frameworks/App.framework"
+          "$app/MacOS/miCloud" > "$RUNNER_TEMP/micloud-start.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 12
+          if ! kill -0 "$pid" || grep -Eq 'Unhandled Exception|EXCEPTION CAUGHT BY|Failed to start Flutter' "$RUNNER_TEMP/micloud-start.log"; then
+            tail -60 "$RUNNER_TEMP/micloud-start.log"
+            exit 1
+          fi
       - if: matrix.platform == 'linux' || matrix.platform == 'macos'
         shell: bash
         run: tar -czf build/client.tar.gz -C "${{ matrix.output }}" .
