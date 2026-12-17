@@ -277,7 +277,7 @@ class PanelApi {
     return data['accessToken'] as String;
   }
 
-  /// 拉取订阅内容（micloud-always /slin/user，校验用户 token）。
+  /// 拉取订阅内容（miCloud Gateway /slin/user，校验用户 token）。
   /// accessToken 过期时用 refreshToken 续期重试一次，
   /// 续期得到的新 accessToken 一并返回，由调用方持久化。
   static Future<({String content, String? accessToken})> subscriptionContent(

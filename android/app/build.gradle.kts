@@ -105,8 +105,9 @@ androidComponents.onVariants { variant ->
     if (variant.buildType == "profile") {
         variant.applicationId.set("io.github.looing.micloud.dev")
     }
+    // Keep 0.0.1 installable over the previous 0.9.5 dev APK (2027009006).
     val code = variant.applicationId.map { id ->
-        val offset = if (id.endsWith(".dev")) 2_027_000_000L else 0L
+        val offset = if (id.endsWith(".dev")) 2_027_010_000L else 0L
         val result = offset + baseCode
         require(result <= 2_100_000_000L) { "Android versionCode exceeds the supported range for $id" }
         result.toInt()

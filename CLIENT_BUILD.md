@@ -1,6 +1,6 @@
 # miCloud 四端客户端联调
 
-客户端复用 Panel 的登录、套餐和订单接口，订阅内容通过 micloud-always 的 `/slin/user` 获取。三个地址均填服务根地址，可带端口或部署前缀。不要填写用户令牌、密码或私钥。
+客户端复用 Panel 的登录、套餐和订单接口，订阅内容通过 miCloud Gateway 的 `/slin/user` 获取。三个地址均填服务根地址，可带端口或部署前缀。不要填写用户令牌、密码或私钥。
 
 | 构建参数 | 用途 | 桌面调试默认值 | Android 模拟器调试默认值 |
 | --- | --- | --- | --- |
@@ -8,7 +8,7 @@
 | MICLOUD_BASE_URL | 订阅 API | http://localhost:2002 | http://10.0.2.2:2002 |
 | PANEL_WEB_URL | 网页钱包 | http://localhost:9527 | http://10.0.2.2:9527 |
 
-真机需要使用设备可达的服务地址，推荐 HTTPS。调试版 Android 仅为模拟器宿主和回环地址开放明文 HTTP。正式包必须配置 HTTPS，缺少地址时不会自动连接本机。面板和订阅 API 必须匹配，micloud-always 的 panel.baseUrl 应指向同一套 Panel。切换测试环境前先退出账号。
+真机需要使用设备可达的服务地址，推荐 HTTPS。调试版 Android 仅为模拟器宿主和回环地址开放明文 HTTP。正式包必须配置 HTTPS，缺少地址时不会自动连接本机。面板和订阅 API 必须匹配，miCloud Gateway 的 panel.baseUrl 应指向同一套 Panel。切换测试环境前先退出账号。
 
 ## Windows 上用 IntelliJ IDEA 一键打包
 
@@ -16,7 +16,7 @@
 
 第一次运行会从 `tool/dev.example.json` 创建本机 `.micloud/dev.json`。这里的配置和工具缓存不随 Git 提交，执行 flutter clean 也会保留。修改后直接再次运行即可。
 
-- `version` 可填 `0.9.5`，留空使用 pubspec 的三段版本号。开发包默认检查 Panel 的 beta 渠道。
+- `version` 可填 `0.0.1`，留空使用 pubspec 的三段版本号。开发包默认检查 Panel 的 beta 渠道。
 - 三个服务地址留空时，模拟器使用 `10.0.2.2`，Windows 使用 localhost，手机使用 `127.0.0.1`。手机可改填可达的三个局域网或 HTTPS 地址，也可通过 USB 调试连接电脑后执行 `adb reverse tcp:8080 tcp:8080`、`adb reverse tcp:2002 tcp:2002` 和 `adb reverse tcp:9527 tcp:9527`。仅在受信的本机测试环境使用 HTTP。
 - `flutterSdk`、`androidSdk`、`javaHome` 可覆盖当前环境的 SDK 路径。路径建议用正斜杠。Android 需要 JDK 21、NDK r28c 和 libclang，脚本优先读取 `.micloud/llvm/libclang.dll`，也支持 LIBCLANG_PATH。Windows 需安装 VS C++ ATL。已配置的机器可使用 `.micloud/atl/Contents/VC/Tools/MSVC/<版本>/atlmfc` 下的本地 ATL 文件。
 - 脚本在本次进程使用国内 Flutter、Pub、Go、Rust 和 Gradle 镜像。依赖优先复用缓存。不要同时启动两个目标。
@@ -31,9 +31,9 @@ WSL 使用 NAT 时，空白地址在打包时自动填入 Windows 网关 IP，�
 将 `dist/dev` 中的压缩包和同名校验文件放到 Linux 的同一目录，在具有桌面会话和已解锁密钥环的普通用户下执行以下命令，按实际版本替换文件名。
 
 ```bash
-sha256sum -c miCloud-0.9.5-linux-x64-debug.tar.gz.sha256
+sha256sum -c miCloud-0.0.1-linux-x64-debug.tar.gz.sha256
 mkdir -p micloud-dev
-tar xzf miCloud-0.9.5-linux-x64-debug.tar.gz -C micloud-dev
+tar xzf miCloud-0.0.1-linux-x64-debug.tar.gz -C micloud-dev
 ./micloud-dev/miCloud
 ```
 

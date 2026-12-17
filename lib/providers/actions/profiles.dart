@@ -314,7 +314,7 @@ class ProfilesAction extends _$ProfilesAction {
     );
   }
 
-  /// 账户托管的订阅同步：订阅内容由 micloud-always 新接口直接返回，
+  /// 账户托管的订阅同步：订阅内容由 miCloud Gateway 新接口直接返回，
   /// 落盘为 file 类型 profile（不再依赖订阅链接）。按 id 或 label 认领，
   /// 没有才新建；同步完成后强制设为当前配置，
   /// 否则升级自旧版、已有其他配置的机器上托管订阅不会生效。
