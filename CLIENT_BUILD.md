@@ -10,6 +10,18 @@
 
 真机需要使用设备可达的服务地址，推荐 HTTPS。调试版 Android 仅为模拟器宿主和回环地址开放明文 HTTP。正式包必须配置 HTTPS，缺少地址时不会自动连接本机。面板和订阅 API 必须匹配，micloud-always 的 panel.baseUrl 应指向同一套 Panel。切换测试环境前先退出账号。
 
+## Windows 上用 IntelliJ IDEA 一键打包
+
+在 IDEA 中打开包含 `pubspec.yaml` 的项目根目录，启用内置 Shell Script 插件。在运行配置下拉框选择 `miCloud 开发包` 开头的目标，点击运行。无需连接设备。支持 Android 手机 ARM64、Android 模拟器 x64 和 Windows x64。结果保存在 `dist/dev`，每个包都有独立的 `.sha256` 文件。Windows 需要解压整个 ZIP 后运行 miCloud.exe。
+
+第一次运行会从 `tool/dev.example.json` 创建本机 `.micloud/dev.json`。这里的配置和工具缓存不随 Git 提交，执行 flutter clean 也会保留。修改后直接再次运行即可。
+
+- `version` 可填 `0.9.5`，留空使用 pubspec 的三段版本号。开发包默认检查 Panel 的 beta 渠道。
+- 三个服务地址留空时，模拟器使用 `10.0.2.2`，Windows 使用 localhost，手机使用 `127.0.0.1`。手机可改填可达的三个局域网或 HTTPS 地址，也可通过 USB 调试连接电脑后执行 `adb reverse tcp:8080 tcp:8080`、`adb reverse tcp:2002 tcp:2002` 和 `adb reverse tcp:9527 tcp:9527`。仅在受信的本机测试环境使用 HTTP。
+- `flutterSdk`、`androidSdk`、`javaHome` 可覆盖当前环境的 SDK 路径。路径建议用正斜杠。Android 需要 JDK 21、NDK r28c 和 libclang，脚本优先读取 `.micloud/llvm/libclang.dll`，也支持 LIBCLANG_PATH。Windows 需安装 VS C++ ATL。已配置的机器可使用 `.micloud/atl/Contents/VC/Tools/MSVC/<版本>/atlmfc` 下的本地 ATL 文件。
+- 脚本在本次进程使用国内 Flutter、Pub、Go、Rust 和 Gradle 镜像。依赖优先复用缓存。不要同时启动两个目标。
+- 命令行等价用法为 `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tool/build-dev.ps1 -Target arm64`，其他可选目标为 `x64` 和 `windows`。
+
 ## 构建
 
 本地开发使用 `flutter pub get`，再使用 `flutter run --dart-define-from-file=env.json`。只做界面调试可加 `--dart-define=SAFE_MODE=true`。安全模式不适用于验证实际代理连接。正常运行会使用系统代理、VPN 或桌面 Helper，应使用独立测试设备。

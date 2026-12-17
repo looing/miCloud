@@ -46,7 +46,7 @@ jobs:
           MICLOUD_BASE_URL: ${{ vars.MICLOUD_BASE_URL }}
           PANEL_WEB_URL: ${{ vars.PANEL_WEB_URL }}
         run: |
-          flutter build ${{ matrix.platform }} --debug --no-pub \
+          flutter build ${{ matrix.platform }} --debug --no-pub --dart-define=UPDATE_CHANNEL=beta \
             --dart-define="PANEL_BASE_URL=$PANEL_BASE_URL" \
             --dart-define="MICLOUD_BASE_URL=$MICLOUD_BASE_URL" \
             --dart-define="PANEL_WEB_URL=$PANEL_WEB_URL"

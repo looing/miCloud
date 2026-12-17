@@ -1,0 +1,18 @@
+def mirrors = { repos ->
+    repos.maven { url = new URI('https://maven.aliyun.com/repository/google'); content { includeGroupByRegex 'com[.]android.*'; includeGroupByRegex 'androidx.*'; includeGroupByRegex 'com[.]google.*' } }
+    repos.maven { url = new URI('https://maven.aliyun.com/repository/central') }
+    repos.maven { url = new URI('https://maven.aliyun.com/repository/gradle-plugin') }
+}
+beforeSettings { settings -> mirrors(settings.pluginManagement.repositories); mirrors(settings.dependencyResolutionManagement.repositories) }
+gradle.beforeProject { project ->
+    mirrors(project.buildscript.repositories)
+    if (project.rootProject.name != "gradle") mirrors(project.repositories)
+}
+
+gradle.beforeProject { p ->
+    if (p.path == ':app' && p.hasProperty('miCloudBuildName')) {
+        p.pluginManager.withPlugin('dev.flutter.flutter-gradle-plugin') {
+            p.extensions.getByName('flutter').flutterVersionName = p.property('miCloudBuildName')
+        }
+    }
+}

@@ -70,6 +70,7 @@ docs/
 /macos/**/Package.resolved
 /macos/build/
 /env.json
+/.micloud/
 /core_sha256.json
 /plugins/rust_api/.claude/
 /issue-triage/

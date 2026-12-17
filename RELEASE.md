@@ -32,7 +32,9 @@ git push origin v1.0.0
 
 [miCloud Release](https://github.com/looing/miCloud/actions/workflows/build.yaml) 仅由推送 `v` 开头的标签触发。要求 `v主版本.次版本.修订号`，每段 0 到 999，不带前导零。CI 在临时工作区设置 pubspec 版本，构建号为 `主版本 × 1000000 + 次版本 × 1000 + 修订号 + 1`，无需手动修改源码版本。禁止覆盖已发布的标签。请按顺序发布，避免并行发布不同版本。
 
-配置缺失会在打包前失败。仅缺少变量或密钥时，补齐后在该次 Actions 运行选择 Re-run all jobs。若代码有误，修复后推送新标签。四个平台通过校验后，从本次 Actions 运行的 Artifacts 下载 `miCloud-v1.0.0`。解压得到各平台安装包和 SHA256SUMS。标签只触发打包，用户看不到未在面板发布的新版本。请自行留存产物，Actions 的文件有保留期限。
+配置缺失会在打包前失败。仅缺少变量或密钥时，补齐后在该次 Actions 运行选择 Re-run all jobs。若代码有误，修复后推送新标签。四个平台构建通过后，CI 自动将安装包和 SHA256SUMS 发布到 [GitHub Releases](https://github.com/looing/miCloud/releases)。Actions 也会保留 `miCloud-v1.0.0` 归档。若网络中断导致出现同名草稿，先核对草稿与产物再处理，工作流不会覆盖已发布的版本。
+
+推送 main 或运行 IDEA 开发包配置不会发布。客户端只查询 Panel，GitHub 发布后需在 Panel 配置版本和线路。可以直接使用公开 Release 附件地址，也可以上传至其他下载站。私有仓库的附件需要访问权限，不适合作为匿名更新直链。
 
 ## Android 覆盖升级
 
