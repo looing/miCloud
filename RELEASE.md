@@ -34,6 +34,18 @@ git push origin v1.0.0
 
 配置缺失会在打包前失败。仅缺少变量或密钥时，补齐后在该次 Actions 运行选择 Re-run all jobs。若代码有误，修复后推送新标签。四个平台通过校验后，从本次 Actions 运行的 Artifacts 下载 `miCloud-v1.0.0`。解压得到各平台安装包和 SHA256SUMS。标签只触发打包，用户看不到未在面板发布的新版本。请自行留存产物，Actions 的文件有保留期限。
 
+## Android 覆盖升级
+
+Android 从三段版本号计算 versionCode。使用正式签名的 release 包 `io.github.looing.micloud` 沿用上面的 CI 公式。调试、profile 和未配置正式签名的 release 包使用 `io.github.looing.micloud.dev`，在基础编号上加 `2027000000`，以兼容早期的日期编号。开发包主版本上限为 72。Panel 负责匹配架构，同一版本的拆分 APK 与通用 APK 使用相同编号。
+
+| 版本 | 正式包 | 开发包 |
+| --- | ---: | ---: |
+| 0.9.3 | 9004 | 2027009004 |
+| 0.9.4 | 9005 | 2027009005 |
+| 1.0.0 | 1000001 | 2028000001 |
+
+测试升级时，两个包须使用同一包名和签名。将两次构建的 `--build-name` 分别设为 `0.9.3` 和 `0.9.4`，并在 Panel 填写实际的新版本号。仅修改 `--build-number` 不会改变 Android 的 versionCode。请用独立测试环境分发开发包。正式包与开发包可共存，首次转用正式包时需重新登录。
+
 ## 在 Panel 发布
 
 1. 部署 Panel 后端和前端，确认 Flyway 已执行 V28。反向代理需要允许客户端匿名访问 `GET /client/version/check`。自定义白名单也要包含该路径。

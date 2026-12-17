@@ -26,6 +26,16 @@ check(System.getenv("GITHUB_REF_TYPE") != "tag" || hasReleaseSigning) {
     "Tag builds require Android release signing"
 }
 
+fun panelVersionCode(version: String): Int {
+    val parts = version.split('.')
+    require(parts.size == 3 && parts.all { it.matches(Regex("0|[1-9][0-9]{0,2}")) }) {
+        "Expected a miCloud version like 1.0.0 (each part 0..999)"
+    }
+    return parts.fold(0) { code, part -> code * 1000 + part.toInt() } + 1
+}
+
+val baseCode = panelVersionCode(flutter.versionName)
+
 android {
     namespace = "com.follow.clash"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -40,7 +50,7 @@ android {
         applicationId = "io.github.looing.micloud"
         minSdk = flutter.minSdkVersion
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = flutter.versionCode
+        versionCode = baseCode
         versionName = flutter.versionName
     }
 
@@ -88,6 +98,20 @@ android {
         // Unit tests live under android/tests/ instead of each module's src/test.
         getByName("test").java.setSrcDirs(listOf("../tests/app"))
     }
+}
+
+// Panel selects the ABI, so split and universal APKs must stay on the same upgrade path.
+androidComponents.onVariants { variant ->
+    if (variant.buildType == "profile") {
+        variant.applicationId.set("io.github.looing.micloud.dev")
+    }
+    val code = variant.applicationId.map { id ->
+        val offset = if (id.endsWith(".dev")) 2_027_000_000L else 0L
+        val result = offset + baseCode
+        require(result <= 2_100_000_000L) { "Android versionCode exceeds the supported range for $id" }
+        result.toInt()
+    }
+    variant.outputs.forEach { it.versionCode.set(code) }
 }
 
 kotlin {
