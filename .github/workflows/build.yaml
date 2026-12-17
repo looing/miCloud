@@ -38,37 +38,31 @@ jobs:
         include:
           - platform: android
             os: ubuntu-latest
+            arch: arm64
+            args: --arch arm64
+            asset: android-arm64-v8a.apk
           - platform: windows
             os: Windows-2022
             arch: amd64
+            args: --targets exe
+            asset: windows-amd64-setup.exe
           - platform: linux
             os: ubuntu-22.04
             arch: amd64
+            args: --targets appimage
+            asset: linux-amd64.AppImage
           - platform: macos
             os: macos-26-intel
             arch: amd64
+            args: --targets dmg
+            asset: macos-amd64.dmg
           - platform: macos
             os: macos-26
             arch: arm64
-          - platform: windows
-            os: windows-11-arm
-            arch: arm64
-            flutter-channel: master
-          - platform: linux
-            os: ubuntu-24.04-arm
-            arch: arm64
-            flutter-channel: master
+            args: --targets dmg
+            asset: macos-arm64.dmg
 
     steps:
-      - name: Setup rust
-        if: startsWith(matrix.os, 'windows-11-arm')
-        shell: pwsh
-        run: |
-          Invoke-WebRequest -Uri "https://win.rustup.rs/aarch64" -OutFile rustup-init.exe
-          .\rustup-init.exe -y --default-toolchain stable
-          $cargoPath = "$env:USERPROFILE\.cargo\bin"
-          Add-Content $env:GITHUB_PATH $cargoPath
-
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -105,12 +99,10 @@ jobs:
         if: startsWith(matrix.os, 'windows')
         run: git config --global core.longpaths true
 
-      # Stable publishes no Windows or Linux arm64 archive; master makes the action
-      # clone the SDK at the pinned tag and let it fetch the host's own Dart SDK.
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: ${{ matrix.flutter-channel || 'stable' }}
+          channel: stable
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: ${{ env.BRANCH_CACHE }}
 
@@ -174,20 +166,13 @@ jobs:
           STORE_PASSWORD: ${{ matrix.platform == 'android' && secrets.STORE_PASSWORD || '' }}
           KEY_PASSWORD: ${{ matrix.platform == 'android' && secrets.KEY_PASSWORD || '' }}
           KEY_ALIAS: ${{ matrix.platform == 'android' && secrets.KEY_ALIAS || '' }}
-        run: dart setup.dart ${{ matrix.platform }} --env stable
+        run: dart setup.dart ${{ matrix.platform }} --env stable ${{ matrix.args }}
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: artifact-${{ matrix.platform }}${{ matrix.arch && format('-{0}', matrix.arch) }}
-          path: |
-            dist/*.apk
-            dist/*.exe
-            dist/*.dmg
-            dist/*.zip
-            dist/*.deb
-            dist/*.rpm
-            dist/*.AppImage
+          name: artifact-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/miCloud-*-${{ matrix.asset }}
           if-no-files-found: error
 
   packages:

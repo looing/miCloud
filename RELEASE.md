@@ -36,6 +36,20 @@ git push origin v0.0.1
 
 推送 main 或运行 IDEA 开发包配置不会发布。客户端只查询 Panel，GitHub 发布后需在 Panel 配置版本和线路。可以直接使用公开 Release 附件地址，也可以上传至其他下载站。私有仓库的附件需要访问权限，不适合作为匿名更新直链。
 
+## 正式发布包
+
+从下一次标签发布起，CI 只构建下列 5 个安装包，另附 `SHA256SUMS`。`v0.0.1` 已发布的文件继续保留。IDEA 开发包和手动构建仍可选择其他架构或格式。
+
+| 平台 | Panel 架构 | 格式 |
+| --- | --- | --- |
+| Android 手机 | arm64 | apk |
+| Windows x64 | amd64 | exe |
+| Linux x64 | amd64 | AppImage |
+| macOS Intel | amd64 | dmg |
+| macOS Apple Silicon | arm64 | dmg |
+
+原 Windows 便携版用户需手动安装 EXE 后才能走安装版更新。其他未覆盖的架构需单独构建对应版本，不能用不同架构的安装包替代。
+
 ## Android 覆盖升级
 
 Android 从三段版本号计算 versionCode。使用正式签名的 release 包 `io.github.looing.micloud` 沿用上面的 CI 公式。调试、profile 和未配置正式签名的 release 包使用 `io.github.looing.micloud.dev`，在基础编号上加 `2027010000`，以允许同签名的 0.0.1 开发包覆盖早期 0.9.5 开发包。开发包主版本上限为 72。Panel 负责匹配架构，同一版本的拆分 APK 与通用 APK 使用相同编号。
@@ -53,7 +67,7 @@ Android 从三段版本号计算 versionCode。使用正式签名的 release 包
 1. 部署 Panel 后端和前端，确认 Flyway 已执行 V28。反向代理需要允许客户端匿名访问 `GET /client/version/check`。自定义白名单也要包含该路径。
 2. 将安装包上传到自己管理的 HTTPS 下载站、对象存储或网盘。不要将 Actions 产物的临时下载链接填入面板。
 3. 在「客户端管理」新增版本，选择正式版，填写 `0.0.1` 和更新说明，先存草稿。正式打包使用 stable，`dart setup.dart <platform> --env pre` 使用 beta。独立 flutter build 可通过 `--dart-define=UPDATE_CHANNEL=beta` 切到测试版。
-4. 每条线路选择平台、架构和格式。Windows 安装版用 exe，便携版用 zip。Android 的 arm64-v8a、armeabi-v7a、x86_64 分别选 arm64、arm、amd64。macOS 选 dmg。Linux 按架构列出 AppImage、deb 和 rpm，由用户选格式。
+4. 按上表填写各线路的平台、架构和格式。Linux 选择 AppImage，Windows 选择 exe。
 5. 直链必须能直接下载文件，粘贴 SHA256SUMS 中相应文件的 64 位哈希，文件大小以字节为单位，可留空。同一个包的镜像使用相同哈希。网盘分享页、提取码页面和自建下载页选浏览器，在更新说明注明提取码。版本接口公开，请勿填写私密凭证。
 6. 将首选线路排在前面。测试下载和安装后将状态改为已发布。下架会停止下发该条记录，客户端仍能发现其他比当前版本高的已发布版本，无法用下架回退已安装的版本。
 

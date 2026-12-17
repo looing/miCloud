@@ -7,9 +7,11 @@ from urllib.parse import urlsplit
 
 SERVICES = ("PANEL_BASE_URL", "MICLOUD_BASE_URL", "PANEL_WEB_URL")
 ASSETS = (
-    "android-arm64-v8a.apk", "android-armeabi-v7a.apk", "android-x86_64.apk",
-    "windows-amd64-setup.exe", "windows-arm64-setup.exe",
-    "macos-arm64.dmg", "macos-amd64.dmg", "linux-amd64.deb", "linux-arm64.deb",
+    "android-arm64-v8a.apk",
+    "windows-amd64-setup.exe",
+    "linux-amd64.AppImage",
+    "macos-amd64.dmg",
+    "macos-arm64.dmg",
 )
 
 
@@ -45,8 +47,9 @@ def verify(directory, version):
         asset = directory / f"miCloud-{version}-{suffix}"
         if not asset.is_file() or not asset.stat().st_size:
             raise ValueError(f"Missing update asset {asset}")
+    expected = {f"miCloud-{version}-{suffix}" for suffix in ASSETS}
     for asset in directory.iterdir():
-        if not asset.is_file() or asset.suffix not in {".apk", ".exe", ".zip", ".deb", ".rpm", ".AppImage", ".dmg"}:
+        if asset.name not in expected:
             raise ValueError(f"Unexpected release file {asset}")
 
 
