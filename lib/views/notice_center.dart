@@ -123,7 +123,6 @@ class _NoticeState extends ConsumerState<NoticeCenterView> {
                         },
                   child: Text(l.cancel),
                 ),
-                Text(l.noticeOptIn),
                 for (final topic in topics.entries) ...[
                   Padding(
                     padding: const EdgeInsets.only(top: 16, bottom: 8),

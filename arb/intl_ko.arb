@@ -1112,7 +1112,6 @@
   "noticeSmsOff": "문자 미설정",
   "noticeRead": "읽음 표시",
   "noticeReadAll": "모두 읽음",
-  "noticeOptIn": "개인 알림은 기본적으로 꺼져 있습니다. 만료 3일 이내와 만료 시, 데이터 소진 시 알림을 선택할 수 있습니다. 문자에는 인증된 번호가 필요합니다.",
   "noticeSaved": "설정을 저장했습니다",
   "noticeHistory": "메시지 및 발송 내역",
   "noticeSubmitted": "전송됨",

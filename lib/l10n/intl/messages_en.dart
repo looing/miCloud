@@ -1495,9 +1495,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Delivery unconfirmed",
     ),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("Operations"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("Preferences"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("Mark as read"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage("Mark all as read"),

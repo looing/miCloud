@@ -1112,7 +1112,6 @@
   "noticeSmsOff": "短信未配置",
   "noticeRead": "标记已读",
   "noticeReadAll": "全部已读",
-  "noticeOptIn": "个人提醒默认关闭。可选择在到期前 3 天内、到期时及流量耗尽时接收提醒。短信需要网关已验证的手机绑定。",
   "noticeSaved": "通知偏好已保存",
   "noticeHistory": "消息与发送记录",
   "noticeSubmitted": "已提交",

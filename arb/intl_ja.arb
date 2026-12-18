@@ -1112,7 +1112,6 @@
   "noticeSmsOff": "SMS 未設定",
   "noticeRead": "既読にする",
   "noticeReadAll": "すべて既読",
-  "noticeOptIn": "個人通知は初期状態ではオフです。期限前 3 日以内、期限時、容量消費時に通知できます。SMS には確認済みの電話番号が必要です。",
   "noticeSaved": "設定を保存しました",
   "noticeHistory": "メッセージと送信履歴",
   "noticeSubmitted": "送信済み",

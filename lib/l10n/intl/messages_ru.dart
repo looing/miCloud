@@ -1569,9 +1569,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Доставка не подтверждена",
     ),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("Мониторинг"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "Личные уведомления выключены по умолчанию. Выберите напоминания за три дня до истечения срока, при истечении или исчерпании трафика. Для СМС нужен подтверждённый номер.",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("Настройки"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("Прочитано"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage("Прочитать все"),

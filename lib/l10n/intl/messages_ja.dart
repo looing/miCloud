@@ -1278,9 +1278,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "noticeInbox": MessageLookupByLibrary.simpleMessage("受信箱"),
     "noticeNotSent": MessageLookupByLibrary.simpleMessage("到達未確認"),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("運用アラート"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "個人通知は初期状態ではオフです。期限前 3 日以内、期限時、容量消費時に通知できます。SMS には確認済みの電話番号が必要です。",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("通知設定"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("既読にする"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage("すべて既読"),

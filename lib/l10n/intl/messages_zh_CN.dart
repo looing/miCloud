@@ -1158,9 +1158,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "noticeInbox": MessageLookupByLibrary.simpleMessage("站内消息"),
     "noticeNotSent": MessageLookupByLibrary.simpleMessage("未确认送达"),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("运营告警"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "个人提醒默认关闭。可选择在到期前 3 天内、到期时及流量耗尽时接收提醒。短信需要网关已验证的手机绑定。",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("通知偏好"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("标记已读"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage("全部已读"),

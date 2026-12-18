@@ -1112,7 +1112,6 @@
   "noticeSmsOff": "SMS no disponible",
   "noticeRead": "Marcar como leído",
   "noticeReadAll": "Marcar todo como leído",
-  "noticeOptIn": "Avisos personales desactivados por defecto. Elige avisos en los tres días previos al vencimiento, al vencer o al agotar datos. SMS requiere teléfono verificado.",
   "noticeSaved": "Preferencias guardadas",
   "noticeHistory": "Mensajes e historial",
   "noticeSubmitted": "Enviado",

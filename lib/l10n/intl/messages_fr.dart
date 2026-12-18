@@ -1612,9 +1612,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Livraison non confirmée",
     ),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("Exploitation"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "Alertes personnelles désactivées par défaut. Choisissez les rappels dans les trois jours avant expiration, à échéance ou à épuisement du quota. Numéro vérifié requis pour les SMS.",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("Préférences"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("Marquer comme lu"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage(

@@ -1262,9 +1262,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "noticeInbox": MessageLookupByLibrary.simpleMessage("받은 편지함"),
     "noticeNotSent": MessageLookupByLibrary.simpleMessage("전달 미확인"),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("운영 알림"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "개인 알림은 기본적으로 꺼져 있습니다. 만료 3일 이내와 만료 시, 데이터 소진 시 알림을 선택할 수 있습니다. 문자에는 인증된 번호가 필요합니다.",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("알림 설정"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("읽음 표시"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage("모두 읽음"),

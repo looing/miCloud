@@ -9372,16 +9372,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.`
-  String get noticeOptIn {
-    return Intl.message(
-      'Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.',
-      name: 'noticeOptIn',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Preferences saved`
   String get noticeSaved {
     return Intl.message(

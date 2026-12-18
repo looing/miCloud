@@ -1112,7 +1112,6 @@
   "noticeSmsOff": "SMS indisponible",
   "noticeRead": "Marquer comme lu",
   "noticeReadAll": "Tout marquer comme lu",
-  "noticeOptIn": "Alertes personnelles désactivées par défaut. Choisissez les rappels dans les trois jours avant expiration, à échéance ou à épuisement du quota. Numéro vérifié requis pour les SMS.",
   "noticeSaved": "Préférences enregistrées",
   "noticeHistory": "Messages et historique",
   "noticeSubmitted": "Envoyé",

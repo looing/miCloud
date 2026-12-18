@@ -1610,9 +1610,6 @@ class MessageLookup extends MessageLookupByLibrary {
       "Entrega sin confirmar",
     ),
     "noticeOperations": MessageLookupByLibrary.simpleMessage("Operaciones"),
-    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
-      "Avisos personales desactivados por defecto. Elige avisos en los tres días previos al vencimiento, al vencer o al agotar datos. SMS requiere teléfono verificado.",
-    ),
     "noticeOptions": MessageLookupByLibrary.simpleMessage("Preferencias"),
     "noticeRead": MessageLookupByLibrary.simpleMessage("Marcar como leído"),
     "noticeReadAll": MessageLookupByLibrary.simpleMessage(
