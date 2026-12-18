@@ -1,5 +1,9 @@
 import 'package:fl_clash/common/client_version.dart';
 import 'dart:async';
+import 'dart:io';
+
+import 'package:fl_clash/account/diagnostics.dart';
+import 'package:fl_clash/enum/enum.dart';
 
 import 'package:fl_clash/account/account.dart';
 import 'package:fl_clash/account/panel_api.dart';
@@ -173,6 +177,98 @@ class _ToolViewState extends ConsumerState<ToolsView> {
     );
   }
 
+  bool _checking = false;
+
+  Future<void> _diagnose() async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    try {
+      final account = ref.read(accountProvider);
+      final host = Uri.tryParse(account.baseUrl)?.host ?? '';
+      final active = ref.read(isStartProvider) && !ref.read(suspendProvider);
+      final group = ref
+          .read(groupsProvider)
+          .where((g) => g.type == GroupType.Selector)
+          .firstOrNull;
+      final selected =
+          group?.getCurrentSelectedName(
+            ref.read(selectedMapProvider)[group.name] ?? '',
+          ) ??
+          '';
+      final core = ref.read(coreHandlerProvider);
+      final testUrl = ref.read(realTestUrlProvider(group?.testUrl));
+      final l = context.appLocalizations;
+      final checks = <String, Future<bool> Function()>{
+        'DNS': () async =>
+            host.isNotEmpty && (await InternetAddress.lookup(host)).isNotEmpty,
+        'Panel API': () async {
+          if (!mounted || account.status != AccountStatus.loggedIn) {
+            return false;
+          }
+          await ref.read(accountProvider.notifier).refreshUserInfo();
+          return mounted && ref.read(accountProvider).userInfo != null;
+        },
+      };
+      final results = await runChecks(checks);
+      if (!mounted) return;
+      final current = ref.read(accountProvider);
+      final managed =
+          current.managedProfileId != null &&
+          current.managedProfileId == ref.read(currentProfileProvider)?.id;
+      final limit = current.planLeftDay;
+      results[l.profile] = managed;
+      results[l.traffic] = current.trafficLeftGb == null
+          ? null
+          : current.trafficLeftGb! > 0;
+      results[l.core] = active;
+      if (!Platform.isAndroid) {
+        results['${l.systemProxy} / TUN'] =
+            ref.read(networkSettingProvider).systemProxy ||
+            ref.read(patchClashConfigProvider).tun.enable;
+      }
+      int? delay;
+      if (active &&
+          managed &&
+          selected.isNotEmpty &&
+          ref.read(isStartProvider)) {
+        try {
+          final measured = await core
+              .testDelay(
+                TestDelayParams(
+                  proxyName: selected,
+                  testUrl: testUrl,
+                  timeout: 5000,
+                ),
+              )
+              .timeout(const Duration(seconds: 8));
+          delay = measured.value;
+        } on Object {
+          delay = -1;
+        }
+      }
+      if (!mounted) return;
+      final report = [
+        'miCloud ${clientVersion(globalState.packageInfo.version)} · ${Platform.operatingSystem}',
+        ...diagnosticLines(results),
+        if (limit != null && limit >= 0) l.profileDaysLeft(limit),
+        '${l.delay}: ${delay == null
+            ? '—'
+            : delay < 0
+            ? '✗'
+            : '${delay}ms'}',
+        if (!managed) '→ ${l.accountSync}',
+      ].join('\n');
+      final copy = await dialogs.showMessage(
+        title: l.healthCheck,
+        message: TextSpan(text: report),
+        confirmText: l.copy,
+      );
+      if (copy == true) await Clipboard.setData(ClipboardData(text: report));
+    } finally {
+      if (mounted) setState(() => _checking = false);
+    }
+  }
+
   Future<void> _logout() async {
     final confirmed = await dialogs.showMessage(
       title: '退出登录',
@@ -208,6 +304,12 @@ class _ToolViewState extends ConsumerState<ToolsView> {
             leading: const GlyphIcon(AppGlyphs.account),
             title: Text(context.appLocalizations.accountChange),
             widget: const PasswordView(),
+          ),
+          ListItem(
+            leading: const GlyphIcon(AppGlyphs.info),
+            title: Text(context.appLocalizations.healthCheck),
+            trailing: _checking ? const Text('…') : null,
+            onTap: _diagnose,
           ),
           ListItem(
             leading: const GlyphIcon(AppGlyphs.refresh),
