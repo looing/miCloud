@@ -777,7 +777,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "El Software en sí no proporciona ningún servidor proxy, nodo, suscripción ni servicio de acceso a la red, y no mantiene ninguna relación de asociación, representación ni garantía con ningún proveedor de dichos servicios.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Las pruebas normales son locales. Cada envío requiere confirmación y excluye URL de suscripción, historial y registros. Las actualizaciones envían un grupo aleatorio del 0 al 99. Solo esta vez. Al iniciar sesión se obtiene un pase de un solo uso. Se envían aparte los números de ruta y la latencia o el fallo sin ID de cuenta ni dispositivo. El servidor ve la IP y guarda totales por hora durante 24 h. Una vez cada 5 minutos.",
+      "Activado por defecto. Se desactiva al elegir nodo. Se obtiene un ticket de un solo uso con la sesión y se envían resultados sin cuenta, ID de dispositivo ni historial. El servidor ve tu IP y conserva totales horarios durante 24 h. Las actualizaciones envían un número aleatorio de 0 a 99.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Recopilación de datos y privacidad",
@@ -1772,8 +1772,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Este enlace es demasiado largo para un código QR. Usa Copiar enlace.",
     ),
-    "qualityConsent": MessageLookupByLibrary.simpleMessage(
-      "Solo esta vez. Al iniciar sesión se obtiene un pase de un solo uso. Se envían aparte los números de ruta y la latencia o el fallo sin ID de cuenta ni dispositivo. El servidor ve la IP y guarda totales por hora durante 24 h. Una vez cada 5 minutos.",
+    "qualityAuto": MessageLookupByLibrary.simpleMessage(
+      "Enviar pruebas automáticamente",
+    ),
+    "qualityDetails": MessageLookupByLibrary.simpleMessage(
+      "Solo miCloud. ID de línea y latencia o espera agotada, como máximo cada 5 minutos.",
     ),
     "qualityLocal": MessageLookupByLibrary.simpleMessage(
       "Según la latencia local",
@@ -1787,14 +1790,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityRecommend": MessageLookupByLibrary.simpleMessage(
       "Probar y recomendar",
     ),
-    "qualitySent": MessageLookupByLibrary.simpleMessage(
-      "Resultados compartidos",
-    ),
-    "qualityShare": MessageLookupByLibrary.simpleMessage("Probar y compartir"),
     "qualitySwitch": MessageLookupByLibrary.simpleMessage("Usar este nodo"),
-    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
-      "No se compartió. Inténtalo más tarde.",
-    ),
     "quickActions": MessageLookupByLibrary.simpleMessage("Acciones rápidas"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("Edición rápida"),
     "recentRequests": MessageLookupByLibrary.simpleMessage(

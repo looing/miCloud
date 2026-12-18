@@ -569,7 +569,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本软件自身不提供任何代理服务器、节点、订阅、机场或网络接入服务，也不与任何此类服务的提供者存在合作、代理或担保关系。",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "常规测速保留在本机。分享测速需要每次确认，不上传订阅地址、访问记录或日志。更新检查会发送 0 至 99 的随机灰度组号。 仅本次。登录后领取一次性凭证，另行发送线路编号和延迟或超时，不附账号和设备标识。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。每 5 分钟可分享一次。",
+      "测速后默认自动上报，可在节点选择页关闭。登录领取一次性凭证，另行提交线路编号和延迟或超时，不附账号、设备标识或访问记录。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。更新检查会发送 0 至 99 的随机灰度组号。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("数据收集与隐私"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1278,17 +1278,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "链接过长，无法生成二维码，请改用“复制链接”。",
     ),
-    "qualityConsent": MessageLookupByLibrary.simpleMessage(
-      "仅本次。登录后领取一次性凭证，另行发送线路编号和延迟或超时，不附账号和设备标识。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。每 5 分钟可分享一次。",
+    "qualityAuto": MessageLookupByLibrary.simpleMessage("自动上报测速结果"),
+    "qualityDetails": MessageLookupByLibrary.simpleMessage(
+      "仅米白云订阅，发送线路编号和延迟或超时，每 5 分钟最多一次。",
     ),
     "qualityLocal": MessageLookupByLibrary.simpleMessage("按本机延迟推荐"),
     "qualityMixed": MessageLookupByLibrary.simpleMessage("结合本机延迟和近期共享测速推荐"),
     "qualityNone": MessageLookupByLibrary.simpleMessage("本轮未找到可用节点"),
     "qualityRecommend": MessageLookupByLibrary.simpleMessage("测速并推荐"),
-    "qualitySent": MessageLookupByLibrary.simpleMessage("已分享本次测速"),
-    "qualityShare": MessageLookupByLibrary.simpleMessage("测速并分享"),
     "qualitySwitch": MessageLookupByLibrary.simpleMessage("切换到此节点"),
-    "qualityUnavailable": MessageLookupByLibrary.simpleMessage("未分享，请稍后再试"),
     "quickActions": MessageLookupByLibrary.simpleMessage("快捷操作"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("快速编辑"),
     "recentRequests": MessageLookupByLibrary.simpleMessage("最近请求"),

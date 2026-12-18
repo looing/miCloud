@@ -37,6 +37,17 @@ class Preferences {
     return _instance!;
   }
 
+  static const _qualityKey = 'micloud.autoQuality';
+  Future<bool> autoQuality() async {
+    final store = await _store.value;
+    return store != null && (store.getBool(_qualityKey) ?? true);
+  }
+
+  Future<bool> setAutoQuality(bool value) async {
+    final store = await _store.value;
+    return store != null && await store.setBool(_qualityKey, value);
+  }
+
   Future<int?> rolloutBucket() async {
     final store = await _store.value;
     if (store == null) return null;

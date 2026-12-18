@@ -398,6 +398,47 @@ class ProxiesAction extends _$ProxiesAction {
     return targets;
   }
 
+  final _reporter = QualityReporter();
+
+  cloud.AccountState? _managedAccount() {
+    if (!ref.mounted || !ref.read(cloud.accountProvider.exists)) return null;
+    final account = ref.read(cloud.accountProvider);
+    if (account.status != cloud.AccountStatus.loggedIn ||
+        account.managedProfileId == null ||
+        account.accessToken.isEmpty ||
+        ref.read(currentProfileProvider)?.id != account.managedProfileId) {
+      return null;
+    }
+    return account;
+  }
+
+  Future<void> _reportQuality(
+    cloud.AccountState account,
+    Map<String, int> values,
+  ) {
+    bool current() {
+      final now = _managedAccount();
+      return now != null &&
+          now.accessToken == account.accessToken &&
+          now.baseUrl == account.baseUrl &&
+          now.managedProfileId == account.managedProfileId;
+    }
+
+    return _reporter.report(
+      enabled: preferences.autoQuality,
+      current: current,
+      send: () async {
+        await PanelApi.shareQuality(
+          account.baseUrl,
+          account.accessToken,
+          values,
+          stillEnabled: () async =>
+              await preferences.autoQuality() && current(),
+        );
+      },
+    );
+  }
+
   Future<void> _runDelayTests(
     List<_DelayTestBatch> batches, {
     Map<String, int>? samples,
@@ -407,10 +448,12 @@ class ProxiesAction extends _$ProxiesAction {
       return;
     }
     final pending = ref.read(pendingDelayTestsProvider.notifier);
+    final account = _managedAccount();
+    final results = samples ?? (account == null ? null : <String, int>{});
     final job = _DelayTestJob(
       targets.map((target) => target.key),
       Duration(milliseconds: ref.read(appSettingProvider).delayTestTimeout),
-      samples,
+      results,
     );
     _delayTestJobs.add(job);
     // TaskPool.run starts a task synchronously while it has an idle slot.
@@ -424,6 +467,12 @@ class ProxiesAction extends _$ProxiesAction {
           (target) => _delayTestPool.run(() => _runDelayTest(job, target)),
         ),
       );
+      if (account != null &&
+          !job.cancelled &&
+          results != null &&
+          results.isNotEmpty) {
+        unawaited(_reportQuality(account, Map.of(results)));
+      }
     } finally {
       _delayTestJobs.remove(job);
       _flushDelayResults();

@@ -758,7 +758,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Сама Программа не предоставляет прокси-серверы, узлы, подписки или услуги доступа к сети и не состоит в партнёрских, агентских или гарантийных отношениях с поставщиками таких услуг.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Обычные тесты остаются на устройстве. Каждая отправка требует подтверждения. Адрес подписки, история и журналы исключены. Проверка обновлений передаёт случайный номер группы от 0 до 99. Только сейчас. После входа выдаётся разовый билет. Номера узлов и задержки или тайм-ауты отправляются отдельно без ID аккаунта и устройства. Сервер видит IP и хранит почасовые итоги 24 часа. Раз в 5 минут.",
+      "Включено по умолчанию. Отключается при выборе узла. После входа выдаётся разовый билет. Результаты отправляются отдельно без учётной записи, ID устройства и истории. Сервер видит IP и хранит часовые итоги за сутки. Для обновлений отправляется случайное число от 0 до 99.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Сбор данных и конфиденциальность",
@@ -1723,8 +1723,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Ссылка слишком длинная для QR-кода. Используйте «Копировать ссылку».",
     ),
-    "qualityConsent": MessageLookupByLibrary.simpleMessage(
-      "Только сейчас. После входа выдаётся разовый билет. Номера узлов и задержки или тайм-ауты отправляются отдельно без ID аккаунта и устройства. Сервер видит IP и хранит почасовые итоги 24 часа. Раз в 5 минут.",
+    "qualityAuto": MessageLookupByLibrary.simpleMessage(
+      "Автоотправка результатов",
+    ),
+    "qualityDetails": MessageLookupByLibrary.simpleMessage(
+      "Только miCloud. ID линии и задержка или тайм-аут не чаще раза в 5 минут.",
     ),
     "qualityLocal": MessageLookupByLibrary.simpleMessage(
       "По локальной задержке",
@@ -1736,16 +1739,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityRecommend": MessageLookupByLibrary.simpleMessage(
       "Проверить и рекомендовать",
     ),
-    "qualitySent": MessageLookupByLibrary.simpleMessage(
-      "Результаты отправлены",
-    ),
-    "qualityShare": MessageLookupByLibrary.simpleMessage(
-      "Проверить и поделиться",
-    ),
     "qualitySwitch": MessageLookupByLibrary.simpleMessage("Выбрать этот узел"),
-    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
-      "Не отправлено. Повторите позже.",
-    ),
     "quickActions": MessageLookupByLibrary.simpleMessage("Быстрые действия"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("Быстрое редактирование"),
     "recentRequests": MessageLookupByLibrary.simpleMessage("Последние запросы"),

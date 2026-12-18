@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:fl_clash/common/preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fl_clash/state.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:fl_clash/account/panel_api.dart';
@@ -7,6 +9,35 @@ import 'package:fl_clash/account/quality.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('automatic reporting defaults on and remembers opt-out', () async {
+    SharedPreferences.setMockInitialValues({});
+    await preferences.rebind();
+    expect(await preferences.autoQuality(), isTrue);
+    expect(await preferences.setAutoQuality(false), isTrue);
+    await preferences.rebind();
+    expect(await preferences.autoQuality(), isFalse);
+  });
+  test(
+    'skip disabled, stale sessions and duplicate submissions; ignore network failure',
+    () async {
+      final reporter = QualityReporter();
+      var calls = 0;
+      Future<void> run(bool enabled, bool current) => reporter.report(
+        enabled: () async => enabled,
+        current: () => current,
+        send: () async {
+          calls++;
+          throw const SocketException('offline');
+        },
+      );
+      await run(false, true);
+      await run(true, false);
+      expect(calls, 0);
+      await Future.wait([run(true, true), run(true, true)]);
+      expect(calls, 1);
+    },
+  );
+
   test('local fallback, timeouts, ties and current visibility', () {
     expect(recommendNode({'B': 10, 'A': 10, 'offline': -1}, null), (
       name: 'A',
@@ -101,6 +132,14 @@ void main() {
       );
       await request.response.close();
     });
+    expect(
+      await PanelApi.shareQuality('http://127.0.0.1:${server.port}', 'secret', {
+        'A': 10,
+      }, stillEnabled: () async => false),
+      isFalse,
+    );
+    expect(seen, {'/quality/ticket': 'secret'});
+    expect(body, isNull);
     expect(
       await PanelApi.shareQuality('http://127.0.0.1:${server.port}', 'secret', {
         'A': 10,

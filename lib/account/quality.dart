@@ -55,3 +55,26 @@ Map<String, int> qualityPayload(
   final best = candidates.first;
   return (name: best.name, ms: best.ms, mixed: mixed);
 }
+
+class QualityReporter {
+  final _clock = Stopwatch()..start();
+  Duration? _last;
+  Future<void> report({
+    required Future<bool> Function() enabled,
+    required bool Function() current,
+    required Future<void> Function() send,
+  }) async {
+    try {
+      if (!await enabled() || !current()) return;
+      final now = _clock.elapsed;
+      final last = _last;
+      if (last != null && now - last < const Duration(minutes: 5)) {
+        return;
+      }
+      _last = now;
+      await send();
+    } on Object {
+      // Never block testing or retry failed background submissions.
+    }
+  }
+}

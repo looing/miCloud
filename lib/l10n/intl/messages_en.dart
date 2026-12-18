@@ -724,7 +724,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "The Software itself does not provide any proxy server, node, subscription, or network access service, and has no partnership, agency, or guarantee relationship with any provider of such services.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Regular tests stay local. Sharing requires confirmation each time. Subscription URLs, browsing history and logs are excluded. Update checks send a random cohort number from 0 to 99. This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.",
+      "Automatic reporting is on by default. Turn it off in the node picker. A signed-in request gets a one-time ticket. Results are sent separately without account, device IDs or browsing history. The server sees your IP and keeps hourly totals for 24 hours. Updates send a random bucket from 0 to 99.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Data collection and privacy",
@@ -1641,8 +1641,11 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "This link is too long for a QR code. Use Copy link instead.",
     ),
-    "qualityConsent": MessageLookupByLibrary.simpleMessage(
-      "This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.",
+    "qualityAuto": MessageLookupByLibrary.simpleMessage(
+      "Automatically report speed tests",
+    ),
+    "qualityDetails": MessageLookupByLibrary.simpleMessage(
+      "miCloud subscriptions only. Route IDs and delay or timeout, once per 5 minutes at most.",
     ),
     "qualityLocal": MessageLookupByLibrary.simpleMessage(
       "Based on local latency",
@@ -1656,12 +1659,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityRecommend": MessageLookupByLibrary.simpleMessage(
       "Test and recommend",
     ),
-    "qualitySent": MessageLookupByLibrary.simpleMessage("Results shared"),
-    "qualityShare": MessageLookupByLibrary.simpleMessage("Test and share"),
     "qualitySwitch": MessageLookupByLibrary.simpleMessage("Use this node"),
-    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
-      "Not shared. Try again later.",
-    ),
     "quickActions": MessageLookupByLibrary.simpleMessage("Quick actions"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("Quick edit"),
     "recentRequests": MessageLookupByLibrary.simpleMessage("Recent requests"),

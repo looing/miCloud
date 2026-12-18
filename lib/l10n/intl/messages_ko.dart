@@ -607,7 +607,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "본 소프트웨어 자체는 프록시 서버, 노드, 구독, 네트워크 접속 서비스를 일절 제공하지 않으며, 이러한 서비스의 어떤 제공자와도 제휴, 대리 또는 보증 관계가 없습니다.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "일반 측정은 기기에만 남습니다. 공유할 때마다 확인하며 구독 URL, 방문 기록 및 로그는 제외합니다. 업데이트 확인 시 0~99 사이의 임의 그룹 번호를 전송합니다. 이번에만 공유합니다. 로그인 후 일회용 티켓을 받아 계정 및 기기 ID 없이 회선 번호와 지연 또는 시간 초과만 별도로 보냅니다. 서버에서 IP를 볼 수 있으며 시간별 집계는 24시간 유지됩니다. 5분에 한 번 가능합니다.",
+      "기본으로 켜져 있으며 노드 선택에서 끌 수 있습니다. 로그인 후 일회용 티켓을 받고 계정, 기기 ID, 방문 기록 없이 따로 전송합니다. 서버는 IP를 볼 수 있고 24시간 집계만 유지합니다. 업데이트 시 0~99의 무작위 번호를 보냅니다.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "데이터 수집 및 개인정보 보호",
@@ -1384,8 +1384,9 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "이 링크는 너무 길어 QR 코드로 만들 수 없습니다. 링크 복사를 사용하세요.",
     ),
-    "qualityConsent": MessageLookupByLibrary.simpleMessage(
-      "이번에만 공유합니다. 로그인 후 일회용 티켓을 받아 계정 및 기기 ID 없이 회선 번호와 지연 또는 시간 초과만 별도로 보냅니다. 서버에서 IP를 볼 수 있으며 시간별 집계는 24시간 유지됩니다. 5분에 한 번 가능합니다.",
+    "qualityAuto": MessageLookupByLibrary.simpleMessage("측정 결과 자동 전송"),
+    "qualityDetails": MessageLookupByLibrary.simpleMessage(
+      "miCloud 전용. 회선 ID와 지연 또는 시간 초과를 5분에 최대 한 번 보냅니다.",
     ),
     "qualityLocal": MessageLookupByLibrary.simpleMessage("기기 지연 시간 기준"),
     "qualityMixed": MessageLookupByLibrary.simpleMessage(
@@ -1393,12 +1394,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "qualityNone": MessageLookupByLibrary.simpleMessage("사용 가능한 노드가 없습니다"),
     "qualityRecommend": MessageLookupByLibrary.simpleMessage("측정 후 추천"),
-    "qualitySent": MessageLookupByLibrary.simpleMessage("결과 공유 완료"),
-    "qualityShare": MessageLookupByLibrary.simpleMessage("측정 후 공유"),
     "qualitySwitch": MessageLookupByLibrary.simpleMessage("이 노드로 전환"),
-    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
-      "공유하지 못했습니다. 나중에 다시 시도하세요.",
-    ),
     "quickActions": MessageLookupByLibrary.simpleMessage("빠른 작업"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("빠른 편집"),
     "recentRequests": MessageLookupByLibrary.simpleMessage("최근 요청"),

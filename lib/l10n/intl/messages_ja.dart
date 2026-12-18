@@ -617,7 +617,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本ソフトウェア自体は、プロキシサーバー、ノード、サブスクリプション、ネットワーク接続サービスを一切提供しておらず、それらのサービス提供者と提携、代理、保証の関係はありません。",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "通常の測定結果は端末に保存します。共有には毎回確認が必要です。購読 URL、閲覧履歴、ログは除外します。更新確認では 0〜99 のランダムなグループ番号を送信します。 今回のみ。ログイン後に一回限りのチケットを取得し、回線番号と遅延またはタイムアウトをアカウント・端末 ID なしで別途送信します。サーバーには IP が見えます。1 時間単位の集計を 24 時間保持します。5 分に 1 回まで。",
+      "自動送信は既定で有効です。ノード選択で無効にできます。ログインして一時券を取得し、アカウント、端末 ID、履歴を含めず別途送信します。サーバーには IP が見え、24 時間分の集計を保持します。更新時に 0〜99 のランダムな番号を送ります。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "データ収集とプライバシー",
@@ -1406,19 +1406,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "このリンクは長すぎて QR コードにできません。「リンクをコピー」を使ってください。",
     ),
-    "qualityConsent": MessageLookupByLibrary.simpleMessage(
-      "今回のみ。ログイン後に一回限りのチケットを取得し、回線番号と遅延またはタイムアウトをアカウント・端末 ID なしで別途送信します。サーバーには IP が見えます。1 時間単位の集計を 24 時間保持します。5 分に 1 回まで。",
+    "qualityAuto": MessageLookupByLibrary.simpleMessage("測定結果を自動送信"),
+    "qualityDetails": MessageLookupByLibrary.simpleMessage(
+      "miCloud のみ。回線 ID と遅延またはタイムアウトを最大 5 分に 1 回送信します。",
     ),
     "qualityLocal": MessageLookupByLibrary.simpleMessage("端末の遅延に基づく候補"),
     "qualityMixed": MessageLookupByLibrary.simpleMessage("端末の遅延と最近の共有結果に基づく候補"),
     "qualityNone": MessageLookupByLibrary.simpleMessage("利用可能なノードがありません"),
     "qualityRecommend": MessageLookupByLibrary.simpleMessage("測定しておすすめを表示"),
-    "qualitySent": MessageLookupByLibrary.simpleMessage("共有しました"),
-    "qualityShare": MessageLookupByLibrary.simpleMessage("計測して共有"),
     "qualitySwitch": MessageLookupByLibrary.simpleMessage("このノードに切り替える"),
-    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
-      "共有できませんでした。後で再試行してください。",
-    ),
     "quickActions": MessageLookupByLibrary.simpleMessage("クイック操作"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("クイック編集"),
     "recentRequests": MessageLookupByLibrary.simpleMessage("最近のリクエスト"),

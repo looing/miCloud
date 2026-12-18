@@ -312,7 +312,7 @@
   "disclaimerLiabilityTitle": "Limitation de responsabilité",
   "disclaimerLiabilityContent": "Dans toute la mesure permise par la loi applicable, ni les développeurs ni aucun contributeur ne sauraient être tenus responsables de dommages directs, indirects, accessoires, spéciaux, punitifs ou consécutifs résultant de l’utilisation ou de l’impossibilité d’utiliser le Logiciel, y compris, sans s’y limiter, la perte de données, les dommages matériels, les pannes réseau, l’interruption d’activité, le manque à gagner ou tout litige qui en découlerait, même s’ils ont été avertis de la possibilité de tels dommages.",
   "disclaimerPrivacyTitle": "Collecte de données et confidentialité",
-  "disclaimerPrivacyContent": "Les tests ordinaires restent locaux. Chaque partage exige votre accord et exclut les URL d’abonnement, l’historique et les journaux. Les mises à jour utilisent un groupe aléatoire de 0 à 99. Une seule fois. Après connexion, un ticket unique permet d’envoyer séparément les numéros de ligne et les délais ou échecs sans identifiant de compte ou d’appareil. Le serveur voit votre IP et garde les totaux horaires pendant 24 h. Une fois par 5 min.",
+  "disclaimerPrivacyContent": "Activé par défaut, désactivable dans le sélecteur de nœud. Un ticket unique est demandé après connexion. Les résultats partent sans compte, identifiant matériel ni historique. Le serveur voit votre IP et garde les totaux horaires sur 24 h. Les mises à jour envoient un numéro aléatoire de 0 à 99.",
   "disclaimerLicenseTitle": "Licence open source",
   "disclaimerLicenseContent": "Le Logiciel est open source sous licence GPL-3.0. Selon cette licence, vous pouvez l'exécuter, l'étudier, le modifier et le distribuer ; lorsque vous distribuez le Logiciel ou une version modifiée, vous devez également en fournir le code source sous GPL-3.0 et conserver les mentions de droits d'auteur d'origine.\n\nLes composants tiers du Logiciel, y compris le noyau Clash.Meta, suivent leurs propres licences. Les auteurs d'origine ne sont pas responsables des problèmes liés aux versions modifiées ou distribuées par d'autres.",
   "disclaimerChangesTitle": "Modifications de cette déclaration",
@@ -1094,13 +1094,11 @@
   "orderUnused": "Inutilisé",
   "orderExpired": "Expiré",
   "accountEndpoint": "Adresse de service incorrecte.",
-  "qualityShare": "Tester et partager",
-  "qualityConsent": "Une seule fois. Après connexion, un ticket unique permet d’envoyer séparément les numéros de ligne et les délais ou échecs sans identifiant de compte ou d’appareil. Le serveur voit votre IP et garde les totaux horaires pendant 24 h. Une fois par 5 min.",
-  "qualitySent": "Résultats partagés",
-  "qualityUnavailable": "Échec du partage. Réessayez plus tard.",
   "qualityRecommend": "Tester et recommander",
   "qualityLocal": "Selon la latence locale",
   "qualityMixed": "Selon la latence locale et les tests partagés récents",
   "qualitySwitch": "Utiliser ce nœud",
-  "qualityNone": "Aucun nœud accessible"
+  "qualityNone": "Aucun nœud accessible",
+  "qualityAuto": "Envoi automatique des tests",
+  "qualityDetails": "miCloud uniquement. Identifiant de ligne et latence ou échec, au plus une fois par 5 minutes."
 }

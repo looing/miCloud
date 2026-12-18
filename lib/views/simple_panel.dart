@@ -661,50 +661,6 @@ class _NodePickerSheet extends ConsumerWidget {
     }
   }
 
-  Future<void> _share(BuildContext context, WidgetRef ref) async {
-    final l = context.appLocalizations;
-    final account = ref.read(accountProvider);
-    bool valid() =>
-        account.status == AccountStatus.loggedIn &&
-        account.managedProfileId != null &&
-        ref.read(currentProfileProvider)?.id == account.managedProfileId &&
-        ref.read(accountProvider).accessToken == account.accessToken &&
-        ref.read(accountProvider).baseUrl == account.baseUrl;
-    if (!valid()) {
-      dialogs.showBanner(l.qualityUnavailable);
-      return;
-    }
-    if (await dialogs.showMessage(
-              title: l.qualityShare,
-              message: TextSpan(text: l.qualityConsent),
-            ) !=
-            true ||
-        !context.mounted ||
-        !valid()) {
-      return;
-    }
-    var sent = false;
-    try {
-      final results = <String, int>{};
-      await ref
-          .read(proxiesActionProvider.notifier)
-          .delayTestPageGroup(groupName, matchSearch: false, samples: results);
-      if (!context.mounted || !valid()) return;
-      if (results.isNotEmpty) {
-        sent = await PanelApi.shareQuality(
-          account.baseUrl,
-          account.accessToken,
-          results,
-        );
-      }
-    } on Object {
-      sent = false;
-    }
-    if (context.mounted) {
-      dialogs.showBanner(sent ? l.qualitySent : l.qualityUnavailable);
-    }
-  }
-
   const _NodePickerSheet({required this.groupName});
 
   final String groupName;
@@ -767,13 +723,7 @@ class _NodePickerSheet extends ConsumerWidget {
                     ? null
                     : () => _recommend(context, ref),
               ),
-              ListItem(
-                leading: const GlyphIcon(AppGlyphs.speed),
-                title: Text(context.appLocalizations.qualityShare),
-                onTap: testing || group == null
-                    ? null
-                    : () => _share(context, ref),
-              ),
+              const _QualitySetting(),
             ],
           ),
           generateSection(
@@ -867,6 +817,60 @@ class _NodeRow extends ConsumerWidget {
             .changeProxyDebounce(groupName, proxy.name);
         Navigator.of(context).pop();
       },
+    );
+  }
+}
+
+class _QualitySetting extends StatefulWidget {
+  const _QualitySetting();
+  @override
+  State<_QualitySetting> createState() => _QualitySettingState();
+}
+
+class _QualitySettingState extends State<_QualitySetting> {
+  bool? enabled;
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final value = await preferences.autoQuality();
+    if (mounted) {
+      setState(() => enabled = value);
+    }
+  }
+
+  Future<void> _save(bool value) async {
+    setState(() => enabled = null);
+    try {
+      if (!await preferences.setAutoQuality(value)) {
+        if (mounted) {
+          dialogs.showBanner(context.appLocalizations.databaseWriteFailedTip);
+        }
+      }
+    } on Object {
+      if (mounted) {
+        dialogs.showBanner(context.appLocalizations.databaseWriteFailedTip);
+      }
+    } finally {
+      if (mounted) {
+        await _load();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    return ListItem(
+      title: Text(l.qualityAuto),
+      subtitle: Text(l.qualityDetails),
+      trailing: Switch(
+        value: enabled ?? false,
+        onChanged: enabled == null ? null : _save,
+      ),
     );
   }
 }

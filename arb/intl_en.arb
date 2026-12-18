@@ -312,7 +312,7 @@
   "disclaimerLiabilityTitle": "Limitation of liability",
   "disclaimerLiabilityContent": "To the maximum extent permitted by applicable law, neither the developers nor any contributor shall be liable for any direct, indirect, incidental, special, punitive, or consequential damages arising from the use of or inability to use the Software, including but not limited to data loss, device damage, network failures, business interruption, lost profits, or any resulting legal dispute, even if advised of the possibility of such damages.",
   "disclaimerPrivacyTitle": "Data collection and privacy",
-  "disclaimerPrivacyContent": "Regular tests stay local. Sharing requires confirmation each time. Subscription URLs, browsing history and logs are excluded. Update checks send a random cohort number from 0 to 99. This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.",
+  "disclaimerPrivacyContent": "Automatic reporting is on by default. Turn it off in the node picker. A signed-in request gets a one-time ticket. Results are sent separately without account, device IDs or browsing history. The server sees your IP and keeps hourly totals for 24 hours. Updates send a random bucket from 0 to 99.",
   "disclaimerLicenseTitle": "Open-source license",
   "disclaimerLicenseContent": "The Software is open source under the GPL-3.0 license. Under that license you may run, study, modify, and distribute it; when you distribute the Software or a modified version, you must provide its source code under GPL-3.0 as well and keep the original copyright notices.\n\nThird-party components in the Software, including the Clash.Meta core, follow their own licenses. The original authors are not responsible for any problem arising from versions modified or distributed by others.",
   "disclaimerChangesTitle": "Changes to this statement",
@@ -1094,13 +1094,11 @@
   "orderUnused": "Unused",
   "orderExpired": "Expired",
   "accountEndpoint": "Service address is missing or invalid.",
-  "qualityShare": "Test and share",
-  "qualityConsent": "This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.",
-  "qualitySent": "Results shared",
-  "qualityUnavailable": "Not shared. Try again later.",
   "qualityRecommend": "Test and recommend",
   "qualityLocal": "Based on local latency",
   "qualityMixed": "Based on local latency and recent shared tests",
   "qualitySwitch": "Use this node",
-  "qualityNone": "No reachable nodes in this test"
+  "qualityNone": "No reachable nodes in this test",
+  "qualityAuto": "Automatically report speed tests",
+  "qualityDetails": "miCloud subscriptions only. Route IDs and delay or timeout, once per 5 minutes at most."
 }

@@ -2481,10 +2481,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Regular tests stay local. Sharing requires confirmation each time. Subscription URLs, browsing history and logs are excluded. Update checks send a random cohort number from 0 to 99. This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.`
+  /// `Automatic reporting is on by default. Turn it off in the node picker. A signed-in request gets a one-time ticket. Results are sent separately without account, device IDs or browsing history. The server sees your IP and keeps hourly totals for 24 hours. Updates send a random bucket from 0 to 99.`
   String get disclaimerPrivacyContent {
     return Intl.message(
-      'Regular tests stay local. Sharing requires confirmation each time. Subscription URLs, browsing history and logs are excluded. Update checks send a random cohort number from 0 to 99. This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.',
+      'Automatic reporting is on by default. Turn it off in the node picker. A signed-in request gets a one-time ticket. Results are sent separately without account, device IDs or browsing history. The server sees your IP and keeps hourly totals for 24 hours. Updates send a random bucket from 0 to 99.',
       name: 'disclaimerPrivacyContent',
       desc: '',
       args: [],
@@ -9212,46 +9212,6 @@ class AppLocalizations {
     );
   }
 
-  /// `Test and share`
-  String get qualityShare {
-    return Intl.message(
-      'Test and share',
-      name: 'qualityShare',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.`
-  String get qualityConsent {
-    return Intl.message(
-      'This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.',
-      name: 'qualityConsent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Results shared`
-  String get qualitySent {
-    return Intl.message(
-      'Results shared',
-      name: 'qualitySent',
-      desc: '',
-      args: [],
-    );
-  }
-
-  /// `Not shared. Try again later.`
-  String get qualityUnavailable {
-    return Intl.message(
-      'Not shared. Try again later.',
-      name: 'qualityUnavailable',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Test and recommend`
   String get qualityRecommend {
     return Intl.message(
@@ -9297,6 +9257,26 @@ class AppLocalizations {
     return Intl.message(
       'No reachable nodes in this test',
       name: 'qualityNone',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Automatically report speed tests`
+  String get qualityAuto {
+    return Intl.message(
+      'Automatically report speed tests',
+      name: 'qualityAuto',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `miCloud subscriptions only. Route IDs and delay or timeout, once per 5 minutes at most.`
+  String get qualityDetails {
+    return Intl.message(
+      'miCloud subscriptions only. Route IDs and delay or timeout, once per 5 minutes at most.',
+      name: 'qualityDetails',
       desc: '',
       args: [],
     );

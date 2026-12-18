@@ -251,8 +251,9 @@ class PanelApi {
   static Future<bool> shareQuality(
     String url,
     String accessToken,
-    Map<String, int> samples,
-  ) async {
+    Map<String, int> samples, {
+    Future<bool> Function()? stillEnabled,
+  }) async {
     final base = normalizeBaseUrl(url);
     final data = await _request(
       'POST',
@@ -263,7 +264,9 @@ class PanelApi {
     final ticket = data['ticket'];
     if (nodes is! Map || ticket is! String || ticket.isEmpty) return false;
     final values = qualityPayload(nodes, samples);
-    if (values.isEmpty) return false;
+    if (values.isEmpty || (stillEnabled != null && !await stillEnabled())) {
+      return false;
+    }
     return await _requestData(
           'POST',
           '$base/quality/report',
