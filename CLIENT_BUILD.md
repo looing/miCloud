@@ -39,6 +39,66 @@ tar xzf miCloud-0.0.1-linux-x64-debug.tar.gz -C micloud-dev
 
 压缩包包含 Core 和 Helper。TUN 还需要 `/dev/net/tun` 和有权限的 Helper。WSL 的代理和路由仅作用于 Linux 环境。
 
+## Windows IDEA 远程验证 Intel Mac
+
+使用个人可信的 Mac 和专用 macOS 测试用户。构建在临时目录运行，不替换 /Applications 里的软件。Release 和 DMG 与正式客户端使用同一个应用标识，可能共用用户数据、钥匙串和代理设置。测试前退出已有的 miCloud，使用测试账号。
+
+### 一次性配置
+
+1. Mac 的「系统设置 → 通用 → 共享」开启「远程登录」，只允许测试用户。保持该用户登录桌面并解锁钥匙串。需要看界面时使用已有远程桌面或开启屏幕共享。建议通过局域网或 VPN 连接。无需给 SSH 开放完全磁盘访问权限。
+2. 在 Mac 安装完整 Xcode 并首次打开完成初始化。Intel 机型选择 [Xcode 26.6 Universal](https://developer.apple.com/download/all/?q=Xcode%2026.6)，建议放在 /Applications/Xcode.app。脚本也支持 ~/Applications/Xcode.app 和 ~/Downloads/Xcode.app，在下载目录会先验证 Apple 签名。准备与 CI 对齐的 Flutter 3.50.0、Go 1.27.1、rustup 和 plugins/rust_api/rust/rust-toolchain.toml 指定的 Rust、CocoaPods 和 Git。优先查找 ~/.local/share/micloud-dev/flutter 中的专用 Flutter SDK，也支持 ~/develop/flutter 或 ~/development/flutter，Go 使用 /usr/local/go，Rust 使用 ~/.cargo。脚本也搜索 /usr/local/bin 和 /opt/homebrew/bin。制作 DMG 另需 Node.js、npm 和 appdmg，提前运行 npm install -g appdmg。Mac 需要能访问 GitHub、curl.se 和依赖源。
+3. Windows 安装 OpenSSH 客户端、Python 3.10+ 和 Git，在 IDEA 启用 Shell Script 插件。PowerShell 如已有专用密钥可直接复用，避免覆盖已有文件。新密钥可用以下命令生成。
+
+```powershell
+ssh-keygen -t ed25519 -f "$HOME\.ssh\micloud_mac"
+Get-Content "$HOME\.ssh\micloud_mac.pub"
+```
+
+将输出的整行公钥追加到 Mac 测试用户的 ~/.ssh/authorized_keys。可在 Mac 终端执行以下命令，将占位内容替换成真正的公钥。私钥始终留在 Windows。
+
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+printf '%s\n' '这里粘贴整行公钥' >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+4. Windows 的 %USERPROFILE%\.ssh\config 增加以下配置，替换地址、端口和用户名。确保文件名没有 .txt 后缀。
+
+```sshconfig
+Host micloud-mac
+    HostName 192.168.1.50
+    Port 22
+    User macuser
+    IdentityFile ~/.ssh/micloud_mac
+    IdentitiesOnly yes
+```
+
+首次在 PowerShell 运行 ssh micloud-mac，核对显示的主机密钥类型和 Mac 上对应密钥的 SHA256 指纹后再确认，输入 exit 返回 Windows。若设置了密钥口令，先启用 Windows OpenSSH Authentication Agent 服务，再在普通用户 PowerShell 执行以下命令。
+
+```powershell
+ssh-add "$HOME\.ssh\micloud_mac"
+ssh -o BatchMode=yes micloud-mac uname -m
+```
+
+最后一条应输出 x86_64。IDEA 不会交互式询问密码或自动接受未知主机。仅对可信设备配置此别名，构建会发送当前项目源码。
+
+远程脚本仅在构建进程内配置 Flutter 中国镜像、goproxy.cn、npmmirror 和 rsproxy.cn。优先使用 ~/.local/share/micloud-dev 下的独立工具链，Cargo 依赖镜像由该目录中的 cargo/config.toml 配置。远程构建直连镜像和源码站点，忽略终端及 Git 的代理配置。Debug、Release 和 DMG 均启用 SAFE_MODE，适合验证签名、启动和界面，不用于代理连接测试。正式发布保持原配置。GitHub 源码、Apple 组件和校验固定的 CA 文件保留原始来源。
+
+### 在 IDEA 运行
+
+IDEA 运行配置仅保留在本地。也可以在项目根目录执行 `python tool/remote_macos.py check`，将 `check` 换为 `release`、`debug` 或 `dmg` 即可运行对应任务。
+
+- **miCloud macOS - 环境检查** 检查 SSH、桌面登录用户、架构、工具链和剩余空间，不上传项目。
+- **miCloud macOS - Release** 优先用来复测启动闪退。使用 Release 签名配置，校验签名和架构，启动 12 秒后报告进程状态。日志在 IDEA 中持续显示，从 Mac 菜单栏彻底退出客户端结束运行。
+- **miCloud macOS - Debug** 适合开发期间检查界面和请求。与 Release 一样直接运行编译后的应用，不附加 Dart 调试器，不支持热重载。
+- **miCloud macOS - DMG** 使用 pre 环境和 Release 编译模式，挂载安装包、复制应用、验签、启动并自动退出。验证通过的 DMG 留在 Mac 的 ~/Downloads/miCloud-test-*.dmg。可在 Finder 中再次手动测试。该流程无法模拟浏览器下载的隔离标记或 Apple 公证。
+
+本地只检查归档可运行 `python tool/remote_macos.py release --dry-run`。每次远程构建上传一份新的源码快照，包括已跟踪文件的未提交修改、两个子模块和常见新源码。新增的其他资源需先 git add。无需推送、打标签或创建 Release。正常退出会清理临时项目，保留用户级依赖缓存。如果 ~/.local/share/micloud-dev 中存在本次准备的 swift.tgz 和 libsqlite3.dylib，构建脚本会先校验 SHA-256，再在临时项目中复用 LaunchAtLogin 9a894d7 和 SQLite 3.9.1 的 Intel 动态库。
+
+只读取 .micloud/dev.json 中三个服务根地址，不上传整个文件。留空可验证启动，Debug 的 localhost 指 Mac。联调时填写 Mac 可达的 PANEL_BASE_URL、MICLOUD_BASE_URL、PANEL_WEB_URL，Release 和 DMG 仅使用 HTTPS 地址。不要在地址中包含令牌。若没有配置文件，可复制 tool/dev.example.json 到 .micloud/dev.json。
+
 ## 构建
 
 本地开发使用 `flutter pub get`，再使用 `flutter run --dart-define-from-file=env.json`。只做界面调试可加 `--dart-define=SAFE_MODE=true`。安全模式不适用于验证实际代理连接。正常运行会使用系统代理、VPN 或桌面 Helper，应使用独立测试设备。

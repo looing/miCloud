@@ -25,6 +25,19 @@ void main() {
       expect(setup.createBuildEnvironment('dev'), {'APP_ENV': 'dev'});
     });
 
+    test('remote safe mode is opt-in and excluded from stable', () {
+      const flags = {'MICLOUD_MAC_SAFE_MODE': 'true'};
+      expect(setup.createBuildEnvironment('pre')['SAFE_MODE'], isNull);
+      expect(
+        setup.createBuildEnvironment('pre', services: flags)['SAFE_MODE'],
+        'true',
+      );
+      expect(
+        setup.createBuildEnvironment('stable', services: flags)['SAFE_MODE'],
+        isNull,
+      );
+    });
+
     test('stable builds require HTTPS for all three services', () {
       const services = {
         'PANEL_BASE_URL': 'https://panel.example.org',

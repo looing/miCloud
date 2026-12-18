@@ -4,3 +4,4 @@ lib/**/generated/** -whitespace
 tool/*.patch text eol=lf -whitespace
 tool/build-linux-dev.sh text eol=lf
 tool/verify-macos-dmg.sh text eol=lf
+tool/remote-macos.sh text eol=lf

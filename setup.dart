@@ -152,6 +152,8 @@ Map<String, String> createBuildEnvironment(
   return {
     'APP_ENV': env,
     if (env == 'pre') 'UPDATE_CHANNEL': 'beta',
+    if (env == 'pre' && services['MICLOUD_MAC_SAFE_MODE'] == 'true')
+      'SAFE_MODE': 'true',
     for (final key in [..._serviceKeys, 'MICLOUD_BUILD_ID'])
       if (services[key]?.trim().isNotEmpty ?? false) key: services[key]!.trim(),
   };
