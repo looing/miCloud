@@ -1100,5 +1100,22 @@
   "qualitySwitch": "Utiliser ce nœud",
   "qualityNone": "Aucun nœud accessible",
   "qualityAuto": "Envoi automatique des tests",
-  "qualityDetails": "miCloud uniquement. Identifiant de ligne et latence ou échec, au plus une fois par 5 minutes."
+  "qualityDetails": "miCloud uniquement. Identifiant de ligne et latence ou échec, au plus une fois par 5 minutes.",
+  "noticeCenter": "Notifications",
+  "noticeOptions": "Préférences",
+  "noticeExpiry": "Expiration",
+  "noticeDepletion": "Quota épuisé",
+  "noticeOperations": "Exploitation",
+  "noticeInbox": "Boîte de réception",
+  "noticeEmail": "E-mail",
+  "noticeSms": "SMS",
+  "noticeSmsOff": "SMS indisponible",
+  "noticeRead": "Marquer comme lu",
+  "noticeReadAll": "Tout marquer comme lu",
+  "noticeOptIn": "Alertes personnelles désactivées par défaut. Choisissez les rappels dans les trois jours avant expiration, à échéance ou à épuisement du quota. Numéro vérifié requis pour les SMS.",
+  "noticeSaved": "Préférences enregistrées",
+  "noticeHistory": "Messages et historique",
+  "noticeSubmitted": "Envoyé",
+  "noticeWaiting": "En cours",
+  "noticeNotSent": "Livraison non confirmée"
 }

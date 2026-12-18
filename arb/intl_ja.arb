@@ -1100,5 +1100,22 @@
   "qualitySwitch": "このノードに切り替える",
   "qualityNone": "利用可能なノードがありません",
   "qualityAuto": "測定結果を自動送信",
-  "qualityDetails": "miCloud のみ。回線 ID と遅延またはタイムアウトを最大 5 分に 1 回送信します。"
+  "qualityDetails": "miCloud のみ。回線 ID と遅延またはタイムアウトを最大 5 分に 1 回送信します。",
+  "noticeCenter": "通知センター",
+  "noticeOptions": "通知設定",
+  "noticeExpiry": "プラン期限",
+  "noticeDepletion": "データ残量なし",
+  "noticeOperations": "運用アラート",
+  "noticeInbox": "受信箱",
+  "noticeEmail": "メール",
+  "noticeSms": "SMS",
+  "noticeSmsOff": "SMS 未設定",
+  "noticeRead": "既読にする",
+  "noticeReadAll": "すべて既読",
+  "noticeOptIn": "個人通知は初期状態ではオフです。期限前 3 日以内、期限時、容量消費時に通知できます。SMS には確認済みの電話番号が必要です。",
+  "noticeSaved": "設定を保存しました",
+  "noticeHistory": "メッセージと送信履歴",
+  "noticeSubmitted": "送信済み",
+  "noticeWaiting": "処理中",
+  "noticeNotSent": "到達未確認"
 }

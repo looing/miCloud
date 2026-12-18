@@ -1100,5 +1100,22 @@
   "qualitySwitch": "Use this node",
   "qualityNone": "No reachable nodes in this test",
   "qualityAuto": "Automatically report speed tests",
-  "qualityDetails": "miCloud subscriptions only. Route IDs and delay or timeout, once per 5 minutes at most."
+  "qualityDetails": "miCloud subscriptions only. Route IDs and delay or timeout, once per 5 minutes at most.",
+  "noticeCenter": "Notifications",
+  "noticeOptions": "Preferences",
+  "noticeExpiry": "Plan expiry",
+  "noticeDepletion": "Data exhausted",
+  "noticeOperations": "Operations",
+  "noticeInbox": "Inbox",
+  "noticeEmail": "Email",
+  "noticeSms": "SMS",
+  "noticeSmsOff": "SMS unavailable",
+  "noticeRead": "Mark as read",
+  "noticeReadAll": "Mark all as read",
+  "noticeOptIn": "Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.",
+  "noticeSaved": "Preferences saved",
+  "noticeHistory": "Messages and delivery history",
+  "noticeSubmitted": "Submitted",
+  "noticeWaiting": "Processing",
+  "noticeNotSent": "Delivery unconfirmed"
 }

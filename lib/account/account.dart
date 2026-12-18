@@ -322,6 +322,19 @@ class AccountController extends Notifier<AccountState> {
     }
   }
 
+  Future<Map<String, dynamic>> notices({
+    Map<String, int>? options,
+    int? readId,
+  }) async {
+    final session = _session;
+    final result = await _authorized(
+      (base, token) =>
+          PanelApi.notices(base, token, options: options, readId: readId),
+    );
+    if (!_isCurrent(session)) throw const PanelAuthExpiredException();
+    return result;
+  }
+
   Future<List<PanelBought>> orders(int page) =>
       _authorized((base, token) => PanelApi.orders(base, token, page));
 

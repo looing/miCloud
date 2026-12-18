@@ -9281,6 +9281,156 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Notifications`
+  String get noticeCenter {
+    return Intl.message(
+      'Notifications',
+      name: 'noticeCenter',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preferences`
+  String get noticeOptions {
+    return Intl.message(
+      'Preferences',
+      name: 'noticeOptions',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Plan expiry`
+  String get noticeExpiry {
+    return Intl.message(
+      'Plan expiry',
+      name: 'noticeExpiry',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Data exhausted`
+  String get noticeDepletion {
+    return Intl.message(
+      'Data exhausted',
+      name: 'noticeDepletion',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Operations`
+  String get noticeOperations {
+    return Intl.message(
+      'Operations',
+      name: 'noticeOperations',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Inbox`
+  String get noticeInbox {
+    return Intl.message('Inbox', name: 'noticeInbox', desc: '', args: []);
+  }
+
+  /// `Email`
+  String get noticeEmail {
+    return Intl.message('Email', name: 'noticeEmail', desc: '', args: []);
+  }
+
+  /// `SMS`
+  String get noticeSms {
+    return Intl.message('SMS', name: 'noticeSms', desc: '', args: []);
+  }
+
+  /// `SMS unavailable`
+  String get noticeSmsOff {
+    return Intl.message(
+      'SMS unavailable',
+      name: 'noticeSmsOff',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Mark as read`
+  String get noticeRead {
+    return Intl.message('Mark as read', name: 'noticeRead', desc: '', args: []);
+  }
+
+  /// `Mark all as read`
+  String get noticeReadAll {
+    return Intl.message(
+      'Mark all as read',
+      name: 'noticeReadAll',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.`
+  String get noticeOptIn {
+    return Intl.message(
+      'Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.',
+      name: 'noticeOptIn',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Preferences saved`
+  String get noticeSaved {
+    return Intl.message(
+      'Preferences saved',
+      name: 'noticeSaved',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Messages and delivery history`
+  String get noticeHistory {
+    return Intl.message(
+      'Messages and delivery history',
+      name: 'noticeHistory',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Submitted`
+  String get noticeSubmitted {
+    return Intl.message(
+      'Submitted',
+      name: 'noticeSubmitted',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Processing`
+  String get noticeWaiting {
+    return Intl.message(
+      'Processing',
+      name: 'noticeWaiting',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Delivery unconfirmed`
+  String get noticeNotSent {
+    return Intl.message(
+      'Delivery unconfirmed',
+      name: 'noticeNotSent',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

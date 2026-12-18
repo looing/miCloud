@@ -1598,6 +1598,33 @@ class MessageLookup extends MessageLookupByLibrary {
     "notSelectedTip": MessageLookupByLibrary.simpleMessage(
       "No se puede seleccionar el grupo de proxies actual",
     ),
+    "noticeCenter": MessageLookupByLibrary.simpleMessage("Notificaciones"),
+    "noticeDepletion": MessageLookupByLibrary.simpleMessage("Datos agotados"),
+    "noticeEmail": MessageLookupByLibrary.simpleMessage("Correo"),
+    "noticeExpiry": MessageLookupByLibrary.simpleMessage("Vencimiento"),
+    "noticeHistory": MessageLookupByLibrary.simpleMessage(
+      "Mensajes e historial",
+    ),
+    "noticeInbox": MessageLookupByLibrary.simpleMessage("Buzón"),
+    "noticeNotSent": MessageLookupByLibrary.simpleMessage(
+      "Entrega sin confirmar",
+    ),
+    "noticeOperations": MessageLookupByLibrary.simpleMessage("Operaciones"),
+    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
+      "Avisos personales desactivados por defecto. Elige avisos en los tres días previos al vencimiento, al vencer o al agotar datos. SMS requiere teléfono verificado.",
+    ),
+    "noticeOptions": MessageLookupByLibrary.simpleMessage("Preferencias"),
+    "noticeRead": MessageLookupByLibrary.simpleMessage("Marcar como leído"),
+    "noticeReadAll": MessageLookupByLibrary.simpleMessage(
+      "Marcar todo como leído",
+    ),
+    "noticeSaved": MessageLookupByLibrary.simpleMessage(
+      "Preferencias guardadas",
+    ),
+    "noticeSms": MessageLookupByLibrary.simpleMessage("SMS"),
+    "noticeSmsOff": MessageLookupByLibrary.simpleMessage("SMS no disponible"),
+    "noticeSubmitted": MessageLookupByLibrary.simpleMessage("Enviado"),
+    "noticeWaiting": MessageLookupByLibrary.simpleMessage("Procesando"),
     "ntpInterval": MessageLookupByLibrary.simpleMessage(
       "Intervalo de sincronización (minutos)",
     ),

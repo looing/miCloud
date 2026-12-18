@@ -1100,5 +1100,22 @@
   "qualitySwitch": "이 노드로 전환",
   "qualityNone": "사용 가능한 노드가 없습니다",
   "qualityAuto": "측정 결과 자동 전송",
-  "qualityDetails": "miCloud 전용. 회선 ID와 지연 또는 시간 초과를 5분에 최대 한 번 보냅니다."
+  "qualityDetails": "miCloud 전용. 회선 ID와 지연 또는 시간 초과를 5분에 최대 한 번 보냅니다.",
+  "noticeCenter": "알림 센터",
+  "noticeOptions": "알림 설정",
+  "noticeExpiry": "이용권 만료",
+  "noticeDepletion": "데이터 소진",
+  "noticeOperations": "운영 알림",
+  "noticeInbox": "받은 편지함",
+  "noticeEmail": "이메일",
+  "noticeSms": "문자",
+  "noticeSmsOff": "문자 미설정",
+  "noticeRead": "읽음 표시",
+  "noticeReadAll": "모두 읽음",
+  "noticeOptIn": "개인 알림은 기본적으로 꺼져 있습니다. 만료 3일 이내와 만료 시, 데이터 소진 시 알림을 선택할 수 있습니다. 문자에는 인증된 번호가 필요합니다.",
+  "noticeSaved": "설정을 저장했습니다",
+  "noticeHistory": "메시지 및 발송 내역",
+  "noticeSubmitted": "전송됨",
+  "noticeWaiting": "처리 중",
+  "noticeNotSent": "전달 미확인"
 }

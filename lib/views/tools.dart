@@ -9,6 +9,7 @@ import 'package:fl_clash/account/account.dart';
 import 'package:fl_clash/account/panel_api.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/views/about.dart';
+import 'package:fl_clash/views/notice_center.dart';
 import 'package:fl_clash/views/account_center.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/models/models.dart';
@@ -295,6 +296,11 @@ class _ToolViewState extends ConsumerState<ToolsView> {
       _getWalletSection(account.userInfo),
       generateSection(
         items: [
+          ListItem.open(
+            leading: const GlyphIcon(AppGlyphs.info),
+            title: Text(context.appLocalizations.noticeCenter),
+            widget: const NoticeCenterView(),
+          ),
           ListItem.open(
             leading: const GlyphIcon(AppGlyphs.profiles),
             title: Text(context.appLocalizations.accountOrders),

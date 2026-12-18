@@ -1100,5 +1100,22 @@
   "qualitySwitch": "Выбрать этот узел",
   "qualityNone": "Нет доступных узлов",
   "qualityAuto": "Автоотправка результатов",
-  "qualityDetails": "Только miCloud. ID линии и задержка или тайм-аут не чаще раза в 5 минут."
+  "qualityDetails": "Только miCloud. ID линии и задержка или тайм-аут не чаще раза в 5 минут.",
+  "noticeCenter": "Уведомления",
+  "noticeOptions": "Настройки",
+  "noticeExpiry": "Срок тарифа",
+  "noticeDepletion": "Трафик исчерпан",
+  "noticeOperations": "Мониторинг",
+  "noticeInbox": "Входящие",
+  "noticeEmail": "Почта",
+  "noticeSms": "СМС",
+  "noticeSmsOff": "СМС недоступны",
+  "noticeRead": "Прочитано",
+  "noticeReadAll": "Прочитать все",
+  "noticeOptIn": "Личные уведомления выключены по умолчанию. Выберите напоминания за три дня до истечения срока, при истечении или исчерпании трафика. Для СМС нужен подтверждённый номер.",
+  "noticeSaved": "Настройки сохранены",
+  "noticeHistory": "Сообщения и история",
+  "noticeSubmitted": "Отправлено",
+  "noticeWaiting": "В обработке",
+  "noticeNotSent": "Доставка не подтверждена"
 }

@@ -1483,6 +1483,29 @@ class MessageLookup extends MessageLookupByLibrary {
     "notSelectedTip": MessageLookupByLibrary.simpleMessage(
       "The current proxy group cannot be selected",
     ),
+    "noticeCenter": MessageLookupByLibrary.simpleMessage("Notifications"),
+    "noticeDepletion": MessageLookupByLibrary.simpleMessage("Data exhausted"),
+    "noticeEmail": MessageLookupByLibrary.simpleMessage("Email"),
+    "noticeExpiry": MessageLookupByLibrary.simpleMessage("Plan expiry"),
+    "noticeHistory": MessageLookupByLibrary.simpleMessage(
+      "Messages and delivery history",
+    ),
+    "noticeInbox": MessageLookupByLibrary.simpleMessage("Inbox"),
+    "noticeNotSent": MessageLookupByLibrary.simpleMessage(
+      "Delivery unconfirmed",
+    ),
+    "noticeOperations": MessageLookupByLibrary.simpleMessage("Operations"),
+    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
+      "Personal alerts are off by default. Choose reminders within three days of expiry, at expiry and at quota exhaustion. SMS needs a verified phone at the gateway.",
+    ),
+    "noticeOptions": MessageLookupByLibrary.simpleMessage("Preferences"),
+    "noticeRead": MessageLookupByLibrary.simpleMessage("Mark as read"),
+    "noticeReadAll": MessageLookupByLibrary.simpleMessage("Mark all as read"),
+    "noticeSaved": MessageLookupByLibrary.simpleMessage("Preferences saved"),
+    "noticeSms": MessageLookupByLibrary.simpleMessage("SMS"),
+    "noticeSmsOff": MessageLookupByLibrary.simpleMessage("SMS unavailable"),
+    "noticeSubmitted": MessageLookupByLibrary.simpleMessage("Submitted"),
+    "noticeWaiting": MessageLookupByLibrary.simpleMessage("Processing"),
     "ntpInterval": MessageLookupByLibrary.simpleMessage(
       "Sync interval (minutes)",
     ),

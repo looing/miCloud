@@ -1557,6 +1557,29 @@ class MessageLookup extends MessageLookupByLibrary {
     "notSelectedTip": MessageLookupByLibrary.simpleMessage(
       "Текущую группу прокси нельзя выбрать",
     ),
+    "noticeCenter": MessageLookupByLibrary.simpleMessage("Уведомления"),
+    "noticeDepletion": MessageLookupByLibrary.simpleMessage("Трафик исчерпан"),
+    "noticeEmail": MessageLookupByLibrary.simpleMessage("Почта"),
+    "noticeExpiry": MessageLookupByLibrary.simpleMessage("Срок тарифа"),
+    "noticeHistory": MessageLookupByLibrary.simpleMessage(
+      "Сообщения и история",
+    ),
+    "noticeInbox": MessageLookupByLibrary.simpleMessage("Входящие"),
+    "noticeNotSent": MessageLookupByLibrary.simpleMessage(
+      "Доставка не подтверждена",
+    ),
+    "noticeOperations": MessageLookupByLibrary.simpleMessage("Мониторинг"),
+    "noticeOptIn": MessageLookupByLibrary.simpleMessage(
+      "Личные уведомления выключены по умолчанию. Выберите напоминания за три дня до истечения срока, при истечении или исчерпании трафика. Для СМС нужен подтверждённый номер.",
+    ),
+    "noticeOptions": MessageLookupByLibrary.simpleMessage("Настройки"),
+    "noticeRead": MessageLookupByLibrary.simpleMessage("Прочитано"),
+    "noticeReadAll": MessageLookupByLibrary.simpleMessage("Прочитать все"),
+    "noticeSaved": MessageLookupByLibrary.simpleMessage("Настройки сохранены"),
+    "noticeSms": MessageLookupByLibrary.simpleMessage("СМС"),
+    "noticeSmsOff": MessageLookupByLibrary.simpleMessage("СМС недоступны"),
+    "noticeSubmitted": MessageLookupByLibrary.simpleMessage("Отправлено"),
+    "noticeWaiting": MessageLookupByLibrary.simpleMessage("В обработке"),
     "ntpInterval": MessageLookupByLibrary.simpleMessage(
       "Интервал синхронизации (минуты)",
     ),
