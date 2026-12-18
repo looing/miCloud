@@ -1785,8 +1785,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "Une seule fois. Après connexion, un ticket unique permet d’envoyer séparément les numéros de ligne et les délais ou échecs sans identifiant de compte ou d’appareil. Le serveur voit votre IP et garde les totaux horaires pendant 24 h. Une fois par 5 min.",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage(
+      "Selon la latence locale",
+    ),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage(
+      "Selon la latence locale et les tests partagés récents",
+    ),
+    "qualityNone": MessageLookupByLibrary.simpleMessage(
+      "Aucun nœud accessible",
+    ),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage(
+      "Tester et recommander",
+    ),
     "qualitySent": MessageLookupByLibrary.simpleMessage("Résultats partagés"),
     "qualityShare": MessageLookupByLibrary.simpleMessage("Tester et partager"),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("Utiliser ce nœud"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
       "Échec du partage. Réessayez plus tard.",
     ),

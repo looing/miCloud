@@ -1097,5 +1097,10 @@
   "qualityShare": "Probar y compartir",
   "qualityConsent": "Solo esta vez. Al iniciar sesión se obtiene un pase de un solo uso. Se envían aparte los números de ruta y la latencia o el fallo sin ID de cuenta ni dispositivo. El servidor ve la IP y guarda totales por hora durante 24 h. Una vez cada 5 minutos.",
   "qualitySent": "Resultados compartidos",
-  "qualityUnavailable": "No se compartió. Inténtalo más tarde."
+  "qualityUnavailable": "No se compartió. Inténtalo más tarde.",
+  "qualityRecommend": "Probar y recomendar",
+  "qualityLocal": "Según la latencia local",
+  "qualityMixed": "Según la latencia local y las pruebas compartidas recientes",
+  "qualitySwitch": "Usar este nodo",
+  "qualityNone": "No hay nodos disponibles"
 }

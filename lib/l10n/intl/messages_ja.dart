@@ -1409,8 +1409,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "今回のみ。ログイン後に一回限りのチケットを取得し、回線番号と遅延またはタイムアウトをアカウント・端末 ID なしで別途送信します。サーバーには IP が見えます。1 時間単位の集計を 24 時間保持します。5 分に 1 回まで。",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage("端末の遅延に基づく候補"),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage("端末の遅延と最近の共有結果に基づく候補"),
+    "qualityNone": MessageLookupByLibrary.simpleMessage("利用可能なノードがありません"),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage("測定しておすすめを表示"),
     "qualitySent": MessageLookupByLibrary.simpleMessage("共有しました"),
     "qualityShare": MessageLookupByLibrary.simpleMessage("計測して共有"),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("このノードに切り替える"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
       "共有できませんでした。後で再試行してください。",
     ),

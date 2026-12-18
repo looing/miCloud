@@ -1281,8 +1281,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "仅本次。登录后领取一次性凭证，另行发送线路编号和延迟或超时，不附账号和设备标识。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。每 5 分钟可分享一次。",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage("按本机延迟推荐"),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage("结合本机延迟和近期共享测速推荐"),
+    "qualityNone": MessageLookupByLibrary.simpleMessage("本轮未找到可用节点"),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage("测速并推荐"),
     "qualitySent": MessageLookupByLibrary.simpleMessage("已分享本次测速"),
     "qualityShare": MessageLookupByLibrary.simpleMessage("测速并分享"),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("切换到此节点"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage("未分享，请稍后再试"),
     "quickActions": MessageLookupByLibrary.simpleMessage("快捷操作"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("快速编辑"),

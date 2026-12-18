@@ -1097,5 +1097,10 @@
   "qualityShare": "Tester et partager",
   "qualityConsent": "Une seule fois. Après connexion, un ticket unique permet d’envoyer séparément les numéros de ligne et les délais ou échecs sans identifiant de compte ou d’appareil. Le serveur voit votre IP et garde les totaux horaires pendant 24 h. Une fois par 5 min.",
   "qualitySent": "Résultats partagés",
-  "qualityUnavailable": "Échec du partage. Réessayez plus tard."
+  "qualityUnavailable": "Échec du partage. Réessayez plus tard.",
+  "qualityRecommend": "Tester et recommander",
+  "qualityLocal": "Selon la latence locale",
+  "qualityMixed": "Selon la latence locale et les tests partagés récents",
+  "qualitySwitch": "Utiliser ce nœud",
+  "qualityNone": "Aucun nœud accessible"
 }

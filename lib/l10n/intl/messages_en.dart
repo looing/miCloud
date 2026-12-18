@@ -1644,8 +1644,21 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage(
+      "Based on local latency",
+    ),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage(
+      "Based on local latency and recent shared tests",
+    ),
+    "qualityNone": MessageLookupByLibrary.simpleMessage(
+      "No reachable nodes in this test",
+    ),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage(
+      "Test and recommend",
+    ),
     "qualitySent": MessageLookupByLibrary.simpleMessage("Results shared"),
     "qualityShare": MessageLookupByLibrary.simpleMessage("Test and share"),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("Use this node"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
       "Not shared. Try again later.",
     ),

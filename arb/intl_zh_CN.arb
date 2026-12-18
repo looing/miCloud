@@ -1097,5 +1097,10 @@
   "qualityShare": "测速并分享",
   "qualityConsent": "仅本次。登录后领取一次性凭证，另行发送线路编号和延迟或超时，不附账号和设备标识。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。每 5 分钟可分享一次。",
   "qualitySent": "已分享本次测速",
-  "qualityUnavailable": "未分享，请稍后再试"
+  "qualityUnavailable": "未分享，请稍后再试",
+  "qualityRecommend": "测速并推荐",
+  "qualityLocal": "按本机延迟推荐",
+  "qualityMixed": "结合本机延迟和近期共享测速推荐",
+  "qualitySwitch": "切换到此节点",
+  "qualityNone": "本轮未找到可用节点"
 }

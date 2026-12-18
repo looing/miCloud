@@ -1726,12 +1726,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "Только сейчас. После входа выдаётся разовый билет. Номера узлов и задержки или тайм-ауты отправляются отдельно без ID аккаунта и устройства. Сервер видит IP и хранит почасовые итоги 24 часа. Раз в 5 минут.",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage(
+      "По локальной задержке",
+    ),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage(
+      "По локальной задержке и недавним общим замерам",
+    ),
+    "qualityNone": MessageLookupByLibrary.simpleMessage("Нет доступных узлов"),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage(
+      "Проверить и рекомендовать",
+    ),
     "qualitySent": MessageLookupByLibrary.simpleMessage(
       "Результаты отправлены",
     ),
     "qualityShare": MessageLookupByLibrary.simpleMessage(
       "Проверить и поделиться",
     ),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("Выбрать этот узел"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
       "Не отправлено. Повторите позже.",
     ),

@@ -232,6 +232,22 @@ typedef LoginTokens = ({String accessToken, String refreshToken});
 /// panel 后端接口。响应统一为 JsonRsp{code, msg, data}，HTTP 多为 200，
 /// 成败看业务码；鉴权头直接放 accessToken，没有 Bearer 前缀。
 class PanelApi {
+  static Future<Map<String, dynamic>?> qualitySummary(
+    String url,
+    String token,
+  ) async {
+    try {
+      final data = await _requestData(
+        'GET',
+        '${normalizeBaseUrl(url)}/quality/summary',
+        accessToken: token,
+      ).timeout(const Duration(seconds: 3));
+      return data is Map<String, dynamic> ? data : null;
+    } on Object {
+      return null;
+    }
+  }
+
   static Future<bool> shareQuality(
     String url,
     String accessToken,

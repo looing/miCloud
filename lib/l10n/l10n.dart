@@ -9251,6 +9251,56 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Test and recommend`
+  String get qualityRecommend {
+    return Intl.message(
+      'Test and recommend',
+      name: 'qualityRecommend',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Based on local latency`
+  String get qualityLocal {
+    return Intl.message(
+      'Based on local latency',
+      name: 'qualityLocal',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Based on local latency and recent shared tests`
+  String get qualityMixed {
+    return Intl.message(
+      'Based on local latency and recent shared tests',
+      name: 'qualityMixed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Use this node`
+  String get qualitySwitch {
+    return Intl.message(
+      'Use this node',
+      name: 'qualitySwitch',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `No reachable nodes in this test`
+  String get qualityNone {
+    return Intl.message(
+      'No reachable nodes in this test',
+      name: 'qualityNone',
+      desc: '',
+      args: [],
+    );
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

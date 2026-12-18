@@ -1097,5 +1097,10 @@
   "qualityShare": "Test and share",
   "qualityConsent": "This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.",
   "qualitySent": "Results shared",
-  "qualityUnavailable": "Not shared. Try again later."
+  "qualityUnavailable": "Not shared. Try again later.",
+  "qualityRecommend": "Test and recommend",
+  "qualityLocal": "Based on local latency",
+  "qualityMixed": "Based on local latency and recent shared tests",
+  "qualitySwitch": "Use this node",
+  "qualityNone": "No reachable nodes in this test"
 }

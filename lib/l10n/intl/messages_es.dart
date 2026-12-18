@@ -1775,10 +1775,23 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "Solo esta vez. Al iniciar sesión se obtiene un pase de un solo uso. Se envían aparte los números de ruta y la latencia o el fallo sin ID de cuenta ni dispositivo. El servidor ve la IP y guarda totales por hora durante 24 h. Una vez cada 5 minutos.",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage(
+      "Según la latencia local",
+    ),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage(
+      "Según la latencia local y las pruebas compartidas recientes",
+    ),
+    "qualityNone": MessageLookupByLibrary.simpleMessage(
+      "No hay nodos disponibles",
+    ),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage(
+      "Probar y recomendar",
+    ),
     "qualitySent": MessageLookupByLibrary.simpleMessage(
       "Resultados compartidos",
     ),
     "qualityShare": MessageLookupByLibrary.simpleMessage("Probar y compartir"),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("Usar este nodo"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
       "No se compartió. Inténtalo más tarde.",
     ),

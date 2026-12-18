@@ -4,6 +4,7 @@ import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 
 import 'package:fl_clash/account/account.dart';
 import 'package:fl_clash/account/panel_api.dart';
+import 'package:fl_clash/account/quality.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -591,6 +592,75 @@ class _FlowPainter extends CustomPainter {
 
 /// 节点选择面板：每项带测速图标，顶部一键测速。
 class _NodePickerSheet extends ConsumerWidget {
+  Future<void> _recommend(BuildContext context, WidgetRef ref) async {
+    final l = context.appLocalizations;
+    final profile = ref.read(currentProfileProvider)?.id;
+    final account = ref.read(accountProvider);
+    bool current() =>
+        context.mounted &&
+        ModalRoute.of(context)?.isCurrent != false &&
+        ref.read(currentProfileProvider)?.id == profile &&
+        ref.read(accountProvider).accessToken == account.accessToken &&
+        ref.read(accountProvider).baseUrl == account.baseUrl;
+    Set<String> eligibleNames() {
+      const excluded = {
+        'direct',
+        'reject',
+        'rejectdrop',
+        'selector',
+        'urltest',
+        'fallback',
+        'loadbalance',
+        'relay',
+      };
+      final group = ref.read(groupsProvider).getGroup(groupName);
+      return {
+        if (group != null)
+          for (final proxy in group.all)
+            if (!_isHiddenNode(proxy.name) &&
+                !excluded.contains(proxy.type.toLowerCase()))
+              proxy.name,
+      };
+    }
+
+    final samples = <String, int>{};
+    final managed =
+        profile != null &&
+        account.status == AccountStatus.loggedIn &&
+        account.managedProfileId == profile;
+    final hints = managed
+        ? PanelApi.qualitySummary(account.baseUrl, account.accessToken)
+        : null;
+    await ref
+        .read(proxiesActionProvider.notifier)
+        .delayTestPageGroup(groupName, matchSearch: false, samples: samples);
+    final summary = await hints;
+    if (!current()) {
+      return;
+    }
+    final names = eligibleNames();
+    samples.removeWhere((name, _) => !names.contains(name));
+    final best = recommendNode(samples, summary);
+    if (best == null) {
+      dialogs.showBanner(l.qualityNone);
+      return;
+    }
+    final ok = await dialogs.showMessage(
+      title: best.mixed ? l.qualityMixed : l.qualityLocal,
+      message: TextSpan(text: '${best.name} · ${best.ms} ms'),
+      confirmText: l.qualitySwitch,
+    );
+    if (ok != true || !current() || !eligibleNames().contains(best.name)) {
+      return;
+    }
+    ref
+        .read(proxiesActionProvider.notifier)
+        .changeProxyDebounce(groupName, best.name);
+    if (context.mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
   Future<void> _share(BuildContext context, WidgetRef ref) async {
     final l = context.appLocalizations;
     final account = ref.read(accountProvider);
@@ -689,6 +759,13 @@ class _NodePickerSheet extends ConsumerWidget {
                               ),
                         );
                       },
+              ),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.proxies),
+                title: Text(context.appLocalizations.qualityRecommend),
+                onTap: testing || group == null
+                    ? null
+                    : () => _recommend(context, ref),
               ),
               ListItem(
                 leading: const GlyphIcon(AppGlyphs.speed),

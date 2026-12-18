@@ -1097,5 +1097,10 @@
   "qualityShare": "計測して共有",
   "qualityConsent": "今回のみ。ログイン後に一回限りのチケットを取得し、回線番号と遅延またはタイムアウトをアカウント・端末 ID なしで別途送信します。サーバーには IP が見えます。1 時間単位の集計を 24 時間保持します。5 分に 1 回まで。",
   "qualitySent": "共有しました",
-  "qualityUnavailable": "共有できませんでした。後で再試行してください。"
+  "qualityUnavailable": "共有できませんでした。後で再試行してください。",
+  "qualityRecommend": "測定しておすすめを表示",
+  "qualityLocal": "端末の遅延に基づく候補",
+  "qualityMixed": "端末の遅延と最近の共有結果に基づく候補",
+  "qualitySwitch": "このノードに切り替える",
+  "qualityNone": "利用可能なノードがありません"
 }

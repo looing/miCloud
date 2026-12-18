@@ -1387,8 +1387,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "qualityConsent": MessageLookupByLibrary.simpleMessage(
       "이번에만 공유합니다. 로그인 후 일회용 티켓을 받아 계정 및 기기 ID 없이 회선 번호와 지연 또는 시간 초과만 별도로 보냅니다. 서버에서 IP를 볼 수 있으며 시간별 집계는 24시간 유지됩니다. 5분에 한 번 가능합니다.",
     ),
+    "qualityLocal": MessageLookupByLibrary.simpleMessage("기기 지연 시간 기준"),
+    "qualityMixed": MessageLookupByLibrary.simpleMessage(
+      "기기 지연 시간과 최근 공유 결과 기준",
+    ),
+    "qualityNone": MessageLookupByLibrary.simpleMessage("사용 가능한 노드가 없습니다"),
+    "qualityRecommend": MessageLookupByLibrary.simpleMessage("측정 후 추천"),
     "qualitySent": MessageLookupByLibrary.simpleMessage("결과 공유 완료"),
     "qualityShare": MessageLookupByLibrary.simpleMessage("측정 후 공유"),
+    "qualitySwitch": MessageLookupByLibrary.simpleMessage("이 노드로 전환"),
     "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
       "공유하지 못했습니다. 나중에 다시 시도하세요.",
     ),
