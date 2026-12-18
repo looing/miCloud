@@ -119,6 +119,7 @@ class Request {
     UpdateTarget? target,
   }) async {
     final device = target ?? updateTarget(Abi.current());
+    final bucket = await preferences.rolloutBucket();
     final response = await releaseDio.get<Map<String, dynamic>>(
       '$defaultPanelBaseUrl/client/version/check',
       queryParameters: {
@@ -127,6 +128,7 @@ class Request {
         'arch': device.arch,
         'format': device.format,
         'channel': updateChannel,
+        'bucket': ?bucket,
       },
       options: Options(
         responseType: ResponseType.json,

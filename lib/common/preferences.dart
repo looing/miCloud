@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:fl_clash/common/boot_record.dart';
 import 'package:fl_clash/common/common.dart';
@@ -34,6 +35,20 @@ class Preferences {
   factory Preferences() {
     _instance ??= Preferences._internal();
     return _instance!;
+  }
+
+  Future<int?> rolloutBucket() async {
+    final store = await _store.value;
+    if (store == null) return null;
+    const key = 'micloud.rolloutBucket';
+    try {
+      final value = store.getInt(key);
+      if (value != null && value >= 0 && value < 100) return value;
+      final bucket = Random.secure().nextInt(100);
+      return await store.setInt(key, bucket) ? bucket : null;
+    } on Object {
+      return null;
+    }
   }
 
   Future<int> getVersion() async {
