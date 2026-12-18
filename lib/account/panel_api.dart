@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:fl_clash/account/quality.dart';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/state.dart';
@@ -231,6 +232,30 @@ typedef LoginTokens = ({String accessToken, String refreshToken});
 /// panel 后端接口。响应统一为 JsonRsp{code, msg, data}，HTTP 多为 200，
 /// 成败看业务码；鉴权头直接放 accessToken，没有 Bearer 前缀。
 class PanelApi {
+  static Future<bool> shareQuality(
+    String url,
+    String accessToken,
+    Map<String, int> samples,
+  ) async {
+    final base = normalizeBaseUrl(url);
+    final data = await _request(
+      'POST',
+      '$base/quality/ticket',
+      accessToken: accessToken,
+    );
+    final nodes = data['nodes'];
+    final ticket = data['ticket'];
+    if (nodes is! Map || ticket is! String || ticket.isEmpty) return false;
+    final values = qualityPayload(nodes, samples);
+    if (values.isEmpty) return false;
+    return await _requestData(
+          'POST',
+          '$base/quality/report',
+          body: {'ticket': ticket, 'samples': values},
+        ) ==
+        true;
+  }
+
   PanelApi._();
 
   static final _dio = Dio(

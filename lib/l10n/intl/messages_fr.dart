@@ -783,7 +783,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "Le Logiciel ne fournit lui-même aucun serveur proxy, nœud, abonnement ni service d’accès au réseau, et n’a aucun partenariat, mandat ni lien de garantie avec un quelconque fournisseur de tels services.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "Le Logiciel ne collecte ni ne transmet vos URL d’abonnement, détails de nœuds, contenus de configuration, sites visités, historiques de connexion, contenus de trafic ou journaux. Ces données restent sur votre appareil et les développeurs n’y ont pas accès.\n\nLe Logiciel n’accède au réseau que lorsque vous utilisez une fonction qui en a besoin, par exemple pour récupérer l’URL d’abonnement que vous avez fournie lors de la mise à jour d’un profil, ou pour contacter GitHub lors de la recherche de mises à jour.\n\nLe Logiciel n’inclut aucun service d’analyse ni de rapport de plantage, sur aucune plateforme.",
+      "Les tests ordinaires restent locaux. Chaque partage exige votre accord et exclut les URL d’abonnement, l’historique et les journaux. Les mises à jour utilisent un groupe aléatoire de 0 à 99. Une seule fois. Après connexion, un ticket unique permet d’envoyer séparément les numéros de ligne et les délais ou échecs sans identifiant de compte ou d’appareil. Le serveur voit votre IP et garde les totaux horaires pendant 24 h. Une fois par 5 min.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Collecte de données et confidentialité",
@@ -1781,6 +1781,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Ce lien est trop long pour un code QR. Utilisez Copier le lien.",
+    ),
+    "qualityConsent": MessageLookupByLibrary.simpleMessage(
+      "Une seule fois. Après connexion, un ticket unique permet d’envoyer séparément les numéros de ligne et les délais ou échecs sans identifiant de compte ou d’appareil. Le serveur voit votre IP et garde les totaux horaires pendant 24 h. Une fois par 5 min.",
+    ),
+    "qualitySent": MessageLookupByLibrary.simpleMessage("Résultats partagés"),
+    "qualityShare": MessageLookupByLibrary.simpleMessage("Tester et partager"),
+    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
+      "Échec du partage. Réessayez plus tard.",
     ),
     "quickActions": MessageLookupByLibrary.simpleMessage("Actions rapides"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("Modification rapide"),

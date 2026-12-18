@@ -653,9 +653,11 @@ void main() {
         container.listen(queryProvider(QueryTag.proxies), (_, _) {});
         container.read(queryProvider(QueryTag.proxies).notifier).value = 'HK';
 
+        final samples = <String, int>{};
         await actionOf(
           container,
-        ).delayTestPageGroup('Proxy', matchSearch: false);
+        ).delayTestPageGroup('Proxy', matchSearch: false, samples: samples);
+        expect(samples, {'HK-01': 10, 'JP-01': 10});
 
         verify(() => core.testDelay(_delayTest(_testUrl, 'HK-01'))).called(1);
         verify(() => core.testDelay(_delayTest(_testUrl, 'JP-01'))).called(1);

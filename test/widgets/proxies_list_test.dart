@@ -23,6 +23,7 @@ class _RecordingProxiesAction extends ProxiesAction {
   Future<void> delayTestPageGroup(
     String groupName, {
     bool matchSearch = true,
+    Map<String, int>? samples,
   }) async {
     tested.add(groupName);
   }

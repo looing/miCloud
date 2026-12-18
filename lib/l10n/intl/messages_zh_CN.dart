@@ -569,7 +569,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本软件自身不提供任何代理服务器、节点、订阅、机场或网络接入服务，也不与任何此类服务的提供者存在合作、代理或担保关系。",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "本软件不会收集或上传你的订阅地址、节点信息、配置内容、访问的网站、连接记录、流量内容和日志，这些数据仅保存在你的设备本地，开发者无法获取。\n\n本软件只会在你使用相应功能时访问外部网络，例如更新订阅时访问你提供的订阅地址、检查更新时访问 GitHub。\n\n本软件在所有平台上均未集成任何数据统计或崩溃上报服务。",
+      "常规测速保留在本机。分享测速需要每次确认，不上传订阅地址、访问记录或日志。更新检查会发送 0 至 99 的随机灰度组号。 仅本次。登录后领取一次性凭证，另行发送线路编号和延迟或超时，不附账号和设备标识。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。每 5 分钟可分享一次。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage("数据收集与隐私"),
     "disclaimerResponsibilityContent": MessageLookupByLibrary.simpleMessage(
@@ -1278,6 +1278,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "链接过长，无法生成二维码，请改用“复制链接”。",
     ),
+    "qualityConsent": MessageLookupByLibrary.simpleMessage(
+      "仅本次。登录后领取一次性凭证，另行发送线路编号和延迟或超时，不附账号和设备标识。服务器可见请求 IP，统计仅保留近 24 个小时段的汇总。每 5 分钟可分享一次。",
+    ),
+    "qualitySent": MessageLookupByLibrary.simpleMessage("已分享本次测速"),
+    "qualityShare": MessageLookupByLibrary.simpleMessage("测速并分享"),
+    "qualityUnavailable": MessageLookupByLibrary.simpleMessage("未分享，请稍后再试"),
     "quickActions": MessageLookupByLibrary.simpleMessage("快捷操作"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("快速编辑"),
     "recentRequests": MessageLookupByLibrary.simpleMessage("最近请求"),

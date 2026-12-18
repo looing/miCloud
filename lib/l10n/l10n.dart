@@ -2481,10 +2481,10 @@ class AppLocalizations {
     );
   }
 
-  /// `The Software does not collect or upload your subscription URLs, node details, configuration content, visited websites, connection records, traffic content, or logs. This data stays on your device and the developers have no access to it.\n\nThe Software only reaches the network when you use a feature that needs it, such as fetching the subscription URL you provided when updating a profile, or contacting GitHub when checking for updates.\n\nThe Software includes no analytics or crash reporting service on any platform.`
+  /// `Regular tests stay local. Sharing requires confirmation each time. Subscription URLs, browsing history and logs are excluded. Update checks send a random cohort number from 0 to 99. This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.`
   String get disclaimerPrivacyContent {
     return Intl.message(
-      'The Software does not collect or upload your subscription URLs, node details, configuration content, visited websites, connection records, traffic content, or logs. This data stays on your device and the developers have no access to it.\n\nThe Software only reaches the network when you use a feature that needs it, such as fetching the subscription URL you provided when updating a profile, or contacting GitHub when checking for updates.\n\nThe Software includes no analytics or crash reporting service on any platform.',
+      'Regular tests stay local. Sharing requires confirmation each time. Subscription URLs, browsing history and logs are excluded. Update checks send a random cohort number from 0 to 99. This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.',
       name: 'disclaimerPrivacyContent',
       desc: '',
       args: [],
@@ -9207,6 +9207,46 @@ class AppLocalizations {
     return Intl.message(
       'Service address is missing or invalid.',
       name: 'accountEndpoint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Test and share`
+  String get qualityShare {
+    return Intl.message(
+      'Test and share',
+      name: 'qualityShare',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.`
+  String get qualityConsent {
+    return Intl.message(
+      'This time only. Sign in for a single-use ticket. Route IDs and delays or timeouts are sent separately without account or device IDs. The server sees your IP and keeps hourly totals for 24 hours. Once every five minutes.',
+      name: 'qualityConsent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Results shared`
+  String get qualitySent {
+    return Intl.message(
+      'Results shared',
+      name: 'qualitySent',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Not shared. Try again later.`
+  String get qualityUnavailable {
+    return Intl.message(
+      'Not shared. Try again later.',
+      name: 'qualityUnavailable',
       desc: '',
       args: [],
     );

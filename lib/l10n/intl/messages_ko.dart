@@ -607,7 +607,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "본 소프트웨어 자체는 프록시 서버, 노드, 구독, 네트워크 접속 서비스를 일절 제공하지 않으며, 이러한 서비스의 어떤 제공자와도 제휴, 대리 또는 보증 관계가 없습니다.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "본 소프트웨어는 구독 URL, 노드 정보, 구성 내용, 방문한 웹사이트, 연결 기록, 트래픽 내용, 로그를 수집하거나 업로드하지 않습니다. 이 데이터는 사용자의 기기에만 저장되며 개발자는 접근할 수 없습니다.\n\n본 소프트웨어는 프로필을 업데이트할 때 사용자가 입력한 구독 URL을 가져오거나 업데이트를 확인할 때 GitHub에 접속하는 등 기능이 필요할 때만 네트워크에 접속합니다.\n\n본 소프트웨어에는 어떤 플랫폼에서도 분석 또는 비정상 종료 보고 서비스가 포함되어 있지 않습니다.",
+      "일반 측정은 기기에만 남습니다. 공유할 때마다 확인하며 구독 URL, 방문 기록 및 로그는 제외합니다. 업데이트 확인 시 0~99 사이의 임의 그룹 번호를 전송합니다. 이번에만 공유합니다. 로그인 후 일회용 티켓을 받아 계정 및 기기 ID 없이 회선 번호와 지연 또는 시간 초과만 별도로 보냅니다. 서버에서 IP를 볼 수 있으며 시간별 집계는 24시간 유지됩니다. 5분에 한 번 가능합니다.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "데이터 수집 및 개인정보 보호",
@@ -1383,6 +1383,14 @@ class MessageLookup extends MessageLookupByLibrary {
     "qrcodeDesc": MessageLookupByLibrary.simpleMessage("QR 코드를 스캔하여 프로필 가져오기"),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "이 링크는 너무 길어 QR 코드로 만들 수 없습니다. 링크 복사를 사용하세요.",
+    ),
+    "qualityConsent": MessageLookupByLibrary.simpleMessage(
+      "이번에만 공유합니다. 로그인 후 일회용 티켓을 받아 계정 및 기기 ID 없이 회선 번호와 지연 또는 시간 초과만 별도로 보냅니다. 서버에서 IP를 볼 수 있으며 시간별 집계는 24시간 유지됩니다. 5분에 한 번 가능합니다.",
+    ),
+    "qualitySent": MessageLookupByLibrary.simpleMessage("결과 공유 완료"),
+    "qualityShare": MessageLookupByLibrary.simpleMessage("측정 후 공유"),
+    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
+      "공유하지 못했습니다. 나중에 다시 시도하세요.",
     ),
     "quickActions": MessageLookupByLibrary.simpleMessage("빠른 작업"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("빠른 편집"),

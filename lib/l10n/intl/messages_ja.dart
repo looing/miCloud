@@ -617,7 +617,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "本ソフトウェア自体は、プロキシサーバー、ノード、サブスクリプション、ネットワーク接続サービスを一切提供しておらず、それらのサービス提供者と提携、代理、保証の関係はありません。",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "本ソフトウェアは、サブスクリプション URL、ノード情報、設定内容、閲覧したウェブサイト、接続記録、通信内容、ログを収集またはアップロードしません。これらのデータは端末内にのみ保存され、開発者がアクセスすることはできません。\n\n本ソフトウェアが外部ネットワークにアクセスするのは、プロファイル更新時に指定されたサブスクリプション URL へアクセスする場合や、アップデート確認時に GitHub へアクセスする場合など、該当する機能を使用したときのみです。\n\n本ソフトウェアには、どのプラットフォームでも統計やクラッシュレポートのサービスは一切組み込まれていません。",
+      "通常の測定結果は端末に保存します。共有には毎回確認が必要です。購読 URL、閲覧履歴、ログは除外します。更新確認では 0〜99 のランダムなグループ番号を送信します。 今回のみ。ログイン後に一回限りのチケットを取得し、回線番号と遅延またはタイムアウトをアカウント・端末 ID なしで別途送信します。サーバーには IP が見えます。1 時間単位の集計を 24 時間保持します。5 分に 1 回まで。",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "データ収集とプライバシー",
@@ -1405,6 +1405,14 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "このリンクは長すぎて QR コードにできません。「リンクをコピー」を使ってください。",
+    ),
+    "qualityConsent": MessageLookupByLibrary.simpleMessage(
+      "今回のみ。ログイン後に一回限りのチケットを取得し、回線番号と遅延またはタイムアウトをアカウント・端末 ID なしで別途送信します。サーバーには IP が見えます。1 時間単位の集計を 24 時間保持します。5 分に 1 回まで。",
+    ),
+    "qualitySent": MessageLookupByLibrary.simpleMessage("共有しました"),
+    "qualityShare": MessageLookupByLibrary.simpleMessage("計測して共有"),
+    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
+      "共有できませんでした。後で再試行してください。",
     ),
     "quickActions": MessageLookupByLibrary.simpleMessage("クイック操作"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("クイック編集"),

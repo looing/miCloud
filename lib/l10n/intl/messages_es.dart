@@ -777,7 +777,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "El Software en sí no proporciona ningún servidor proxy, nodo, suscripción ni servicio de acceso a la red, y no mantiene ninguna relación de asociación, representación ni garantía con ningún proveedor de dichos servicios.",
     ),
     "disclaimerPrivacyContent": MessageLookupByLibrary.simpleMessage(
-      "El Software no recopila ni sube tus URL de suscripción, los detalles de los nodos, el contenido de las configuraciones, los sitios web visitados, los registros de conexión, el contenido del tráfico ni los registros. Estos datos permanecen en tu dispositivo y los desarrolladores no tienen acceso a ellos.\n\nEl Software solo accede a la red cuando usas una función que lo necesita, como obtener la URL de suscripción que indicaste al actualizar un perfil o conectarse a GitHub al buscar actualizaciones.\n\nEl Software no incluye ningún servicio de analítica ni de informes de fallos en ninguna plataforma.",
+      "Las pruebas normales son locales. Cada envío requiere confirmación y excluye URL de suscripción, historial y registros. Las actualizaciones envían un grupo aleatorio del 0 al 99. Solo esta vez. Al iniciar sesión se obtiene un pase de un solo uso. Se envían aparte los números de ruta y la latencia o el fallo sin ID de cuenta ni dispositivo. El servidor ve la IP y guarda totales por hora durante 24 h. Una vez cada 5 minutos.",
     ),
     "disclaimerPrivacyTitle": MessageLookupByLibrary.simpleMessage(
       "Recopilación de datos y privacidad",
@@ -1771,6 +1771,16 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "qrcodeTooLongTip": MessageLookupByLibrary.simpleMessage(
       "Este enlace es demasiado largo para un código QR. Usa Copiar enlace.",
+    ),
+    "qualityConsent": MessageLookupByLibrary.simpleMessage(
+      "Solo esta vez. Al iniciar sesión se obtiene un pase de un solo uso. Se envían aparte los números de ruta y la latencia o el fallo sin ID de cuenta ni dispositivo. El servidor ve la IP y guarda totales por hora durante 24 h. Una vez cada 5 minutos.",
+    ),
+    "qualitySent": MessageLookupByLibrary.simpleMessage(
+      "Resultados compartidos",
+    ),
+    "qualityShare": MessageLookupByLibrary.simpleMessage("Probar y compartir"),
+    "qualityUnavailable": MessageLookupByLibrary.simpleMessage(
+      "No se compartió. Inténtalo más tarde.",
     ),
     "quickActions": MessageLookupByLibrary.simpleMessage("Acciones rápidas"),
     "quickEdit": MessageLookupByLibrary.simpleMessage("Edición rápida"),

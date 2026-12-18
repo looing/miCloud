@@ -3,6 +3,7 @@ import 'package:fl_clash/state.dart';
 import 'package:fl_clash/views/dashboard/widgets/update_status.dart';
 
 import 'package:fl_clash/account/account.dart';
+import 'package:fl_clash/account/panel_api.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
@@ -590,6 +591,50 @@ class _FlowPainter extends CustomPainter {
 
 /// 节点选择面板：每项带测速图标，顶部一键测速。
 class _NodePickerSheet extends ConsumerWidget {
+  Future<void> _share(BuildContext context, WidgetRef ref) async {
+    final l = context.appLocalizations;
+    final account = ref.read(accountProvider);
+    bool valid() =>
+        account.status == AccountStatus.loggedIn &&
+        account.managedProfileId != null &&
+        ref.read(currentProfileProvider)?.id == account.managedProfileId &&
+        ref.read(accountProvider).accessToken == account.accessToken &&
+        ref.read(accountProvider).baseUrl == account.baseUrl;
+    if (!valid()) {
+      dialogs.showBanner(l.qualityUnavailable);
+      return;
+    }
+    if (await dialogs.showMessage(
+              title: l.qualityShare,
+              message: TextSpan(text: l.qualityConsent),
+            ) !=
+            true ||
+        !context.mounted ||
+        !valid()) {
+      return;
+    }
+    var sent = false;
+    try {
+      final results = <String, int>{};
+      await ref
+          .read(proxiesActionProvider.notifier)
+          .delayTestPageGroup(groupName, matchSearch: false, samples: results);
+      if (!context.mounted || !valid()) return;
+      if (results.isNotEmpty) {
+        sent = await PanelApi.shareQuality(
+          account.baseUrl,
+          account.accessToken,
+          results,
+        );
+      }
+    } on Object {
+      sent = false;
+    }
+    if (context.mounted) {
+      dialogs.showBanner(sent ? l.qualitySent : l.qualityUnavailable);
+    }
+  }
+
   const _NodePickerSheet({required this.groupName});
 
   final String groupName;
@@ -644,6 +689,13 @@ class _NodePickerSheet extends ConsumerWidget {
                               ),
                         );
                       },
+              ),
+              ListItem(
+                leading: const GlyphIcon(AppGlyphs.speed),
+                title: Text(context.appLocalizations.qualityShare),
+                onTap: testing || group == null
+                    ? null
+                    : () => _share(context, ref),
               ),
             ],
           ),

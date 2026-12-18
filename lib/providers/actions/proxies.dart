@@ -15,8 +15,10 @@ class _DelayTestTarget {
 typedef _DelayTestBatch = ({List<Proxy> proxies, String? testUrl});
 
 class _DelayTestJob {
-  _DelayTestJob(Iterable<String> keys, this.timeout) : held = keys.toSet();
+  _DelayTestJob(Iterable<String> keys, this.timeout, this.samples)
+    : held = keys.toSet();
 
+  final Map<String, int>? samples;
   final Set<String> held;
   final Duration timeout;
   final Set<String> startedOnDispatch = {};
@@ -54,6 +56,7 @@ class ProxiesAction extends _$ProxiesAction {
   void cancelDelayTests() {
     for (final job in _delayTestJobs) {
       job.cancelled = true;
+      job.samples?.clear();
       job.held.clear();
     }
     _delayFlushTimer?.cancel();
@@ -330,6 +333,7 @@ class ProxiesAction extends _$ProxiesAction {
   Future<void> delayTestPageGroup(
     String groupName, {
     bool matchSearch = true,
+    Map<String, int>? samples,
   }) async {
     final group = ref.read(groupsProvider).getGroup(groupName);
     if (group == null) {
@@ -343,10 +347,15 @@ class ProxiesAction extends _$ProxiesAction {
       final query = SearchQuery(
         matchSearch ? ref.read(queryProvider(QueryTag.proxies)) : '',
       );
-      await delayTest(
-        group.all.whereMatches(query, (proxy) => proxy.searchFields).toList(),
-        group.testUrl,
-      );
+      await _runDelayTests([
+        (
+          proxies: group.all
+              .whereMatches(query, (proxy) => proxy.searchFields)
+              .toList(),
+          testUrl: group.testUrl,
+        ),
+      ], samples: samples);
+      ref.read(sortNumProvider.notifier).add();
     } finally {
       testing.stop(groupName);
     }
@@ -389,7 +398,10 @@ class ProxiesAction extends _$ProxiesAction {
     return targets;
   }
 
-  Future<void> _runDelayTests(List<_DelayTestBatch> batches) async {
+  Future<void> _runDelayTests(
+    List<_DelayTestBatch> batches, {
+    Map<String, int>? samples,
+  }) async {
     final targets = _resolveDelayTestTargets(batches);
     if (targets.isEmpty) {
       return;
@@ -398,6 +410,7 @@ class ProxiesAction extends _$ProxiesAction {
     final job = _DelayTestJob(
       targets.map((target) => target.key),
       Duration(milliseconds: ref.read(appSettingProvider).delayTestTimeout),
+      samples,
     );
     _delayTestJobs.add(job);
     // TaskPool.run starts a task synchronously while it has an idle slot.
@@ -443,6 +456,10 @@ class ProxiesAction extends _$ProxiesAction {
       );
       if (!job.cancelled) {
         setDelay(delay);
+        final value = delay.value;
+        if (value != null) {
+          job.samples?[target.proxyName] = value;
+        }
       }
     } catch (error) {
       if (error is CoreMethodException && error.isCoreUnavailable) {
